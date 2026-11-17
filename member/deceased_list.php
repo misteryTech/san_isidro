@@ -1,6 +1,7 @@
 <?php
+require_once __DIR__ . '/../includes/auth.php';
+require_role_page('member');
 ob_start();
-session_start();
 require_once __DIR__ . '/../database/connection.php';
 
 /* ===============================

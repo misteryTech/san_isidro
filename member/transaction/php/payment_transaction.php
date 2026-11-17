@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../../includes/auth.php';
+require_role_api('member');
 require_once __DIR__ . "/../../../database/connection.php";
 
 header("Content-Type: application/json");
@@ -9,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-$user_id             = $_POST['user_id'] ?? null;
+$user_id             = $_SESSION['user_id']; // the logged-in member is the payer
 $deceased_benefit_id = $_POST['application_id'] ?? null;
 $transaction_type    = 'online';
 $amount              = $_POST['amount'] ?? null;

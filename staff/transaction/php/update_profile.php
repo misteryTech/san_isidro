@@ -1,6 +1,7 @@
 <?php
+require_once __DIR__ . '/../../../includes/auth.php';
+require_role_api('staff');
 
-session_start();
 header('Content-Type: application/json');
 
 
@@ -12,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Collect POST data safely
-$osca_id = $_POST['osca_id'] ?? '';
+$osca_id = $_SESSION['osca_id']; // always edit your own profile, never one named in the form
 $chapter = $_POST['chapter'] ?? '';
 $first_name = $_POST['first_name'] ?? '';
 $last_name = $_POST['last_name'] ?? '';

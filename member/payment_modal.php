@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('member'); ?>
 <!-- Cashless Payment Modal -->
 <div class="modal fade" id="cashlessModal<?= $counter; ?>" tabindex="-1" aria-labelledby="cashlessModalLabel<?= $counter; ?>" >
   <div class="modal-dialog">

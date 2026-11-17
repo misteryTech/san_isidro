@@ -1,32 +1,11 @@
-<?php include __DIR__ . '/header.php';
-require_once __DIR__ . '/../database/connection.php';?>
-
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// Auth runs before any output. The folder a page lives in (member/, staff/,
+// treasurer/, president/) is the only role allowed to view it.
+require_once __DIR__ . '/../includes/auth.php';
+require_role_page(basename(dirname($_SERVER['SCRIPT_FILENAME'])));
 
-
-// If not logged in → redirect to login
-if (!isset($_SESSION['user_id'])) {
-    header("Location: ../login.php");
-    exit;
-}
-
-// If position/session role is missing → redirect
-if (!isset($_SESSION['position'])) {
-    header("Location: ../login.php");
-    exit;
-}
-
-// Allowed roles
-$allowed_roles = ['member', 'staff', 'treasurer', 'president'];
-
-// Check if user has allowed role
-if (!in_array($_SESSION['position'], $allowed_roles)) {
-    header("Location: ../login.php");
-    exit;
-}
+include __DIR__ . '/header.php';
+require_once __DIR__ . '/../database/connection.php';
 
 // Session variables for use
 $fullname = $_SESSION['first_name'] . ' ' . $_SESSION['last_name'];

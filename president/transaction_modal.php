@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('president'); ?>
     <!-- Modal -->
                                 <div class="modal fade" id="<?= $modalId; ?>" tabindex="-1" aria-labelledby="<?= $modalId; ?>Label" aria-hidden="true">
                                     <div class="modal-dialog modal-lg">

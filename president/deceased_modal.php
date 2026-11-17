@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('president'); ?>
 
 <!-- ================= VIEW DETAILS MODAL ================= -->
 <div class="modal fade" id="<?= $viewModal; ?>" tabindex="-1">
