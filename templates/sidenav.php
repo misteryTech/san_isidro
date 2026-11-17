@@ -230,17 +230,23 @@
     <!-- Regular member menu -->
     <?php if ($position === "treasurer" ) : ?>
               <li class="nav-item">
-          <a class="nav-link collapsed <?php echo ($current_page === 'member_list' || $current_page === 'deceased_member') ? 'active' : ''; ?>"
+          <a class="nav-link collapsed <?php echo ($current_page === 'member_list' || $current_page === 'member_request' || $current_page === 'deceased_member') ? 'active' : ''; ?>"
             data-bs-target="#member-nav" data-bs-toggle="collapse" href="#">
             <i class="bi bi-person"></i>
             <span>Member</span>
             <i class="bi bi-chevron-down ms-auto"></i>
           </a>
-          <ul id="member-nav" class="nav-content collapse <?php echo ($current_page === 'member_list' || $current_page === 'deceased_member') ? 'show' : ''; ?>" data-bs-parent="#sidebar-nav">
+          <ul id="member-nav" class="nav-content collapse <?php echo ($current_page === 'member_list' || $current_page === 'member_request' || $current_page === 'deceased_member') ? 'show' : ''; ?>" data-bs-parent="#sidebar-nav">
             <li>
               <a href="member_list" class="<?php echo ($current_page === 'member_list') ? 'active' : ''; ?>">
                 <i class="bi bi-circle"></i>
                 <span>Member List</span>
+              </a>
+            </li>
+            <li>
+              <a href="member_request" class="<?php echo ($current_page === 'member_request') ? 'active' : ''; ?>">
+                <i class="bi bi-circle"></i>
+                <span>Member Request</span>
               </a>
             </li>
 

@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('president'); ?>
+<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('president', 'treasurer'); ?>
     <!-- Modal -->
                                 <div class="modal fade" id="<?= $modalId; ?>" tabindex="-1" aria-labelledby="<?= $modalId; ?>Label" aria-hidden="true">
                                     <div class="modal-dialog modal-lg">
@@ -104,7 +104,7 @@
                                             <div class="modal-body">
 
                                             <input type="hidden" name="osca_id" value="<?= htmlspecialchars($row['osca_id']); ?>">
-                                            <input type="text" name="membership_id" value="<?= htmlspecialchars($row['membership_id']); ?>">
+                                            <input type="hidden" name="membership_id" value="<?= htmlspecialchars($row['membership_id']); ?>">
                                             <input type="hidden" name="action" value="decline">
                                                     <div class="mb-3">
                                                     <label class="form-label">Remarks</label>
