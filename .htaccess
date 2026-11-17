@@ -7,3 +7,6 @@ RewriteRule ^([^\.]+)$ $1.php [L]
 
 # Disable folder browsing
 Options -Indexes
+
+# Never serve .git / .svn / .env (code history, old passwords)
+RedirectMatch 404 /\.(git|svn|env)(/|$)

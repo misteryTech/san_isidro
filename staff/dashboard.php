@@ -165,4 +165,3 @@ $conn->close();
 $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
-<script src="transaction/js/dashboard.js"></script>
