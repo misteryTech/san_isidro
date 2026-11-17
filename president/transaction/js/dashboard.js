@@ -17,13 +17,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (data.status === "success") {
               alert(data.message);
 
-              // Close the modal
-              const modalEl = this.closest(".modal");
-              const modal = bootstrap.Modal.getInstance(modalEl);
-              modal.hide();
-
-              // Optional refresh
-              // location.reload();
+              // Reload so the decided request leaves the Pending list
+              // (used by both the president and treasurer pages).
+              location.reload();
             } else {
               alert(data.message);
             }
