@@ -74,7 +74,7 @@ $result = $stmt->get_result();
                                               Release
                                           </button>
 
-                                         <a class="btn btn-primary btn-sm" href="view_deceased_profile.php?osca_id=<?=  $row['osca_id']; ?>">Profile</a>
+                                         <a class="btn btn-primary btn-sm" href="view_deceased_profile.php?osca_id=<?= e($row['osca_id']) ?>">Profile</a>
                                       <?php endif; ?>
 
 
@@ -122,7 +122,7 @@ while ($row = $result->fetch_assoc()) :
           </select>
 
           <!-- Hidden IDs -->
-          <input type="hidden" name="osca_id" value="<?= $row['osca_id']; ?>">
+          <input type="hidden" name="osca_id" value="<?= e($row['osca_id']) ?>">
           <input type="hidden" name="dba_id" value="<?= $row['id']; ?>">
         </div>
 

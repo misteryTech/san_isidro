@@ -209,14 +209,14 @@ ob_start(); // Capture page content
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="oscaId" class="form-label">OSCA ID No.</label>
-                                    <input type="text" value="<?= $osca_id ?>" name="osca_id" class="form-control" id="oscaId" required>
+                                    <input type="text" value="<?= e($osca_id) ?>" name="osca_id" class="form-control" id="oscaId" required>
                                     <div class="invalid-feedback">Please enter your OSCA ID!</div>
                                 </div>
 
                                 <div class="col-md-6">
                                   <label for="Chapter" class="form-label">Chapter</label>
                                    <select name="chapter" class="form-select" id="chapter" required>
-                                    <option value="<?= $member_chapter ?>"><?= $member_chapter ?></option>
+                                    <option value="<?= e($member_chapter) ?>"><?= e($member_chapter) ?></option>
                                     <option value="Chapter1">Chapter 1</option>
 
                                     </select>
@@ -228,13 +228,13 @@ ob_start(); // Capture page content
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="firstName" class="form-label">First Name</label>
-                                    <input type="text" name="first_name" value="<?= $member_firstname ?>" class="form-control" id="firstName" required>
+                                    <input type="text" name="first_name" value="<?= e($member_firstname) ?>" class="form-control" id="firstName" required>
                                     <div class="invalid-feedback">Please enter your first name!</div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="lastName" class="form-label">Last Name</label>
-                                    <input type="text" name="last_name" value="<?= $member_lastname ?>" class="form-control" id="lastName" required>
+                                    <input type="text" name="last_name" value="<?= e($member_lastname) ?>" class="form-control" id="lastName" required>
                                     <div class="invalid-feedback">Please enter your last name!</div>
                                 </div>
 
@@ -243,20 +243,20 @@ ob_start(); // Capture page content
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="birthDate" class="form-label">Birth Date</label>
-                                    <input type="date" name="birth_date" value="<?= $member_birthdate ?>" class="form-control" id="birthDate" required>
+                                    <input type="date" name="birth_date" value="<?= e($member_birthdate) ?>" class="form-control" id="birthDate" required>
                                     <div class="invalid-feedback">Please enter your birth date!</div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="placeBirth" class="form-label">Place of Birth</label>
-                                    <input type="text" name="place_birth" value="<?= $member_address ?>" class="form-control" id="placeBirth" required>
+                                    <input type="text" name="place_birth" value="<?= e($member_address) ?>" class="form-control" id="placeBirth" required>
                                     <div class="invalid-feedback">Please enter your place of birth!</div>
                                  </div>
                             </div>
 
                             <div class="col-md-4">
                                 <label for="civilStatus" class="form-label">Civil Status</label>
-                                <input type="text" name="civil_status" value="<?= $member_civil_status ?>" class="form-control" id="civilStatus" required>
+                                <input type="text" name="civil_status" value="<?= e($member_civil_status) ?>" class="form-control" id="civilStatus" required>
                                 <div class="invalid-feedback">Please enter your civil status!</div>
                             </div>
 
@@ -266,7 +266,7 @@ ob_start(); // Capture page content
                                 <div class="col-md-6">
                                     <label for="pensioner" class="form-label">Pensioner</label>
                                     <select name="pensioner" class="form-select" id="pensioner" required>
-                                    <option value="<?= $member_pensioner ?>"><?= $member_pensioner ?></option>
+                                    <option value="<?= e($member_pensioner) ?>"><?= e($member_pensioner) ?></option>
                                     <option value="Yes">Yes</option>
                                     <option value="No">No</option>
                                     </select>
@@ -276,7 +276,7 @@ ob_start(); // Capture page content
 
                                 <div class="col-md-6">
                                     <label for="pensionDetails" class="form-label">Pension Details</label>
-                                    <input type="text" value="<?= $member_pensioner_details ?>" name="pension_details" class="form-control" id="pensionDetails">
+                                    <input type="text" value="<?= e($member_pensioner_details) ?>" name="pension_details" class="form-control" id="pensionDetails">
                                 </div>
 
 
@@ -284,7 +284,7 @@ ob_start(); // Capture page content
 
                             <div class="col-md-6">
                                 <label for="mobileno" class="form-label">Mobile Number</label>
-                                <input type="mobileno" name="mobileno" value="<?= $member_mobileno ?>" class="form-control" id="mobileno" required>
+                                <input type="mobileno" name="mobileno" value="<?= e($member_mobileno) ?>" class="form-control" id="mobileno" required>
                                 <div class="invalid-feedback">Please enter a valid mobileno address!</div>
                             </div>
 

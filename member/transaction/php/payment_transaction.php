@@ -31,30 +31,14 @@ if (!$user_id || !$deceased_benefit_id || !$amount || !$reference_no) {
 /* ===============================
    PHOTO RECEIPT UPLOAD
 ================================ */
-$uploadDir = __DIR__ . "/../../../assets/uploads/payment_receipts/";
+require_once __DIR__ . '/../../../includes/upload.php';
+$uploadDir = __DIR__ . "/../../../assets/uploads/payment_receipts";
 
-if (!is_dir($uploadDir)) {
-    mkdir($uploadDir, 0777, true);
-}
-
-$receiptPhoto = null;
-
-if (!empty($_FILES['screenshot']['name'])) {
-
-    $fileTmp  = $_FILES['screenshot']['tmp_name'];
-    $fileExt  = strtolower(pathinfo($_FILES['screenshot']['name'], PATHINFO_EXTENSION));
-    $allowed  = ['jpg', 'jpeg', 'png', 'webp'];
-
-    if (!in_array($fileExt, $allowed)) {
-        echo json_encode([
-            "status" => "error",
-            "message" => "Invalid image format."
-        ]);
-        exit;
-    }
-
-    $receiptPhoto = 'receipt_' . time() . '_' . uniqid() . '.' . $fileExt;
-    move_uploaded_file($fileTmp, $uploadDir . $receiptPhoto);
+try {
+    $receiptPhoto = store_upload($_FILES['screenshot'] ?? null, $uploadDir, ['jpg', 'jpeg', 'png', 'webp'], 'Receipt screenshot');
+} catch (RuntimeException $ex) {
+    echo json_encode(["status" => "error", "message" => $ex->getMessage()]);
+    exit;
 }
 
 /* ===============================

@@ -30,14 +30,15 @@ function fetchApprovedDeceased() {
           const options = { month: "long", day: "numeric" };
           const formattedDate = createdAt.toLocaleDateString("en-US", options);
 
-          tbody.innerHTML += `
-        <tr>
-            <td>${index + 1}</td>
-            <td>${row.fullname ?? "Unknown"}</td>
-            <td>${row.osca_id}</td>
-            <td>${formattedDate}</td>
-        </tr>
-    `;
+          // textContent (not innerHTML) so names from the database are shown
+          // as text and can never run as HTML/script.
+          const tr = document.createElement("tr");
+          [index + 1, row.fullname ?? "Unknown", row.osca_id, formattedDate].forEach((value) => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
         });
 
 

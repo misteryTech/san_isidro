@@ -117,7 +117,7 @@ $firstUnpaidId = $unpaid[0]['id'] ?? null;
 <div class="row mb-3">
     <div class="col-lg-6">
         <form method="GET" class="d-flex gap-2">
-            <input type="hidden" name="user_id" value="<?= $user_id; ?>">
+            <input type="hidden" name="user_id" value="<?= e($user_id) ?>">
 
             <select name="month" class="form-select">
                 <?php for ($m = 1; $m <= 12; $m++): ?>
@@ -223,7 +223,7 @@ $firstUnpaidId = $unpaid[0]['id'] ?? null;
                                     <?php if ($row['id'] === $firstUnpaidId): ?>
                                           <button class="btn btn-sm btn-warning walkinPayBtn"
                                                 data-application="<?= $row['id']; ?>"
-                                                data-user="<?= $user_id; ?>"
+                                                data-user="<?= e($user_id) ?>"
                                                 data-name="<?= htmlspecialchars($row['deceased_name']); ?>"
                                                 data-osca="<?= htmlspecialchars($userOscaId); ?>">
                                             Walk-in Payment

@@ -11,7 +11,31 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    // HttpOnly: JS can't read the session cookie.
+    // SameSite=Lax: other sites can't POST to our handlers with the user's
+    // session (blocks most cross-site request forgery).
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
+}
+
+/** Escape a value for safe output inside HTML text or attributes. */
+function e($value)
+{
+    return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+/** Dashboard URL (relative to the site root) for the logged-in user, or null. */
+function dashboard_for_current_user()
+{
+    $role = current_role();
+    return in_array($role, APP_ROLES, true) ? $role . '/dashboard.php' : null;
 }
 
 const APP_ROLES = ['member', 'staff', 'treasurer', 'president'];

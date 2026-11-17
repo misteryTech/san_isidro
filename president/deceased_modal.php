@@ -68,18 +68,18 @@
 
                     <li class="list-group-item">
                         OSCA ID (Deceased)
-                        <a href="../assets/js/transaction/<?= $row['osca_id_file']; ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
+                        <a href="../assets/js/transaction/<?= e($row['osca_id_file']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
                     </li>
 
                     <li class="list-group-item">
                         Claimant Valid ID
-                        <a href="../assets/js/transaction/<?= $row['claimant_id']; ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
+                        <a href="../assets/js/transaction/<?= e($row['claimant_id']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
                     </li>
 
                     <?php if (!empty($row['barangay_clearance'])): ?>
                         <li class="list-group-item">
                             Barangay Clearance
-                            <a href="../assets/js/transaction/<?= $row['barangay_clearance']; ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
+                            <a href="../assets/js/transaction/<?= e($row['barangay_clearance']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
                         </li>
                     <?php endif; ?>
                 </ul>

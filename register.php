@@ -1,13 +1,9 @@
 <?php
-session_start();
-if (isset($_SESSION['user_id'])) {
-    if ($_SESSION['position'] === 'Admin') {
-        header("Location: admin/dashboard.php");
-        exit;
-    } else {
-        header("Location: member/dashboard.php");
-        exit;
-    }
+require_once __DIR__ . '/includes/auth.php';
+// Already logged in -> go to your own dashboard
+if ($dashboard = dashboard_for_current_user()) {
+    header("Location: $dashboard");
+    exit;
 }
 
 include('templates/header.php');

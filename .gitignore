@@ -1,0 +1,9 @@
+# Real database credentials (see database/db_config.example.php)
+database/db_config.php
+
+# User uploads (IDs, death certificates, receipts) are personal data, not code.
+# Files already committed stay tracked until removed deliberately.
+assets/uploads/*
+!assets/uploads/.htaccess
+assets/js/transaction/uploads/*
+!assets/js/transaction/uploads/.htaccess

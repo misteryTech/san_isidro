@@ -13,7 +13,7 @@
         <div class="responseBox mt-2"></div>
 
           <input type="text" name="application_id" value="<?= $row['id']; ?>">
-          <input type="text" name="user_id" value="<?= $row['user_id']; ?>">
+          <input type="text" name="user_id" value="<?= e($row['user_id']) ?>">
 
           <div class="mb-3">
             <label for="screenshot<?= $counter; ?>" class="form-label">Upload Screenshot</label>

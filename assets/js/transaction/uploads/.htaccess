@@ -1,0 +1,5 @@
+# Uploaded files are data, never code: refuse to run or serve scripts here.
+Options -ExecCGI -Indexes
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|shtml|cgi|pl|py|sh|asp|aspx|jsp|htaccess)$">
+    Require all denied
+</FilesMatch>

@@ -12,13 +12,13 @@ $osca_id = $_GET['osca_id'] ?? null;
 
     <?php if(!empty($_SESSION['success_message'])): ?>
 <div class="alert alert-success">
-    <?= $_SESSION['success_message']; ?>
+    <?= e($_SESSION['success_message']) ?>
 </div>
 <?php unset($_SESSION['success_message']); endif; ?>
 
 <?php if(!empty($_SESSION['error_message'])): ?>
 <div class="alert alert-danger">
-    <?= $_SESSION['error_message']; ?>
+    <?= e($_SESSION['error_message']) ?>
 </div>
 <?php unset($_SESSION['error_message']); endif; ?>
 

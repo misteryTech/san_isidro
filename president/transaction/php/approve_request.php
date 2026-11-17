@@ -67,15 +67,15 @@ try {
     $stmtPRR->bind_param("si", $position, $prr_id);
     $stmtPRR->execute();
 
-    /* 3️⃣ Update deceased_benefit_applications status safely */
+    /* 3️⃣ Update only the application this release belongs to */
     $stmtDBA = $conn->prepare("
         UPDATE deceased_benefit_applications
         SET status = 'Approved'
-        WHERE osca_id = ?
+        WHERE id = ? AND osca_id = ?
     ");
     if (!$stmtDBA) throw new Exception("Prepare failed (deceased_benefit_applications): " . $conn->error);
 
-    $stmtDBA->bind_param("s", $osca_id);
+    $stmtDBA->bind_param("is", $dba_id, $osca_id);
     $stmtDBA->execute();
 
     $conn->commit();

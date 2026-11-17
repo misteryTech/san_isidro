@@ -73,7 +73,7 @@ ob_start();
                                 ?>
                                     <tr>
                                         <td>₱<?= number_format($payment['amount'], 2) ?></td>
-                                        <td><?= $date ?></td>
+                                        <td><?= e($date) ?></td>
                                         <td><?= htmlspecialchars($payment['payment_method']) ?></td>
                                         <td>
                                             <?= htmlspecialchars(

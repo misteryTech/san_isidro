@@ -21,21 +21,21 @@ ob_start(); // Capture page content
                                     <form id="membership_form" class="row g-3 needs-validation" novalidate>
                                           <div id="responseBox" class="mt-3 text-success"></div>
                                         <div class="row mb-3">
-                                            <input type="text" value="<?= $osca_id ?>" name="osca_id" hidden>
+                                            <input type="text" value="<?= e($osca_id) ?>" name="osca_id" hidden>
 
                                             <div class="col-md-6">
                                                 <label class="form-label fw-bold">Full Name</label>
-                                                <h3><?= $fullname ?></h3>
+                                                <h3><?= e($fullname) ?></h3>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <label class="form-label fw-bold">OSCA ID No.</label>
-                                                <h4 class="text-primary"><?= $osca_id ?></h4>
+                                                <h4 class="text-primary"><?= e($osca_id) ?></h4>
                                             </div>
 
                                             <div class="col-md-3">
                                                 <label class="form-label fw-bold">Chapter</label>
-                                                <h4><?= $chapter ?></h4>
+                                                <h4><?= e($chapter) ?></h4>
                                             </div>
                                         </div>
 

@@ -59,13 +59,17 @@ try {
     $stmt1->execute();
 
 
-      $stmt2 = $conn->prepare("
-        UPDATE user_table
-        SET status = 'Deceased'
-        WHERE osca_id = ?
-    ");
-    $stmt2->bind_param("s",$osca_id);
-    $stmt2->execute();
+    // Only an approved claim marks the member as deceased (and locks the
+    // account). A rejected claim must leave the member untouched.
+    if ($newStatus === 'Approved') {
+        $stmt2 = $conn->prepare("
+            UPDATE user_table
+            SET status = 'Deceased'
+            WHERE osca_id = ?
+        ");
+        $stmt2->bind_param("s", $osca_id);
+        $stmt2->execute();
+    }
 
 
 
