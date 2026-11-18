@@ -89,6 +89,8 @@ include('templates/header.php');
               <form id="registerForm" class="row g-3 needs-validation" novalidate>
                 <div id="responseBox" class="mt-3 text-success"></div>
 
+                <?php include __DIR__ . '/templates/photo_capture.php'; ?>
+
                 <!-- OSCA ID and Chapter -->
                 <div class="col-md-6">
                   <label for="oscaId" class="form-label">OSCA ID No.</label>

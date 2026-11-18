@@ -3,6 +3,8 @@ require_once __DIR__ . '/../../../includes/auth.php';
 require_role_api('president');
 include('../../../database/connection.php');
 header('Content-Type: application/json');
+require_once __DIR__ . '/../../../includes/avatar.php';
+$photoTemp = null;
 
 try {
     $required = ['first_name', 'middle_name', 'last_name', 'osca_id', 'position', 'password'];
@@ -42,6 +44,9 @@ try {
         throw new Exception("OSCA ID already exists.");
     }
 
+    // Optional profile photo (camera or upload): check it before creating the account
+    $photoTemp = avatar_stage($_FILES['photo'] ?? null);   // throws RuntimeException with a user-safe message
+
     // INSERT
     $stmt = $conn->prepare("
         INSERT INTO user_table (
@@ -59,6 +64,7 @@ try {
     );
 
     $stmt->execute();
+    avatar_commit($photoTemp, $stmt->insert_id);
 
     echo json_encode([
         'success' => true,
@@ -66,6 +72,7 @@ try {
     ]);
 
 } catch (Exception $e) {
+    avatar_discard($photoTemp ?? null);
     http_response_code(400);
     echo json_encode([
         'success' => false,

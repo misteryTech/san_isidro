@@ -40,6 +40,14 @@ if ($check->num_rows > 0) {
 }
 $check->close();
 
+// Optional profile photo (camera or upload): check it before creating the account
+require_once __DIR__ . '/../../../includes/avatar.php';
+try {
+    $photoTemp = avatar_stage($_FILES['photo'] ?? null);
+} catch (RuntimeException $ex) {
+    response("error", $ex->getMessage());
+}
+
 // Hash password
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
@@ -71,8 +79,10 @@ $stmt->bind_param(
 );
 
 if ($stmt->execute()) {
+    avatar_commit($photoTemp, $stmt->insert_id);
     response("success", "Registration successful!");
 } else {
+    avatar_discard($photoTemp);
     response("error", "Registration failed. Please try again.");
 }
 

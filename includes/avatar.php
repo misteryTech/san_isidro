@@ -35,6 +35,40 @@ function avatar_delete($userId)
 }
 
 /**
+ * Registration: validate and store an uploaded photo BEFORE the account is
+ * created (so a bad photo is reported without creating anything), then
+ * attach it to the new user ID with avatar_commit(), or avatar_discard().
+ * Returns a temporary file name, or null when no photo was sent.
+ * Throws RuntimeException with a message safe to show the user.
+ */
+function avatar_stage($file)
+{
+    require_once __DIR__ . '/upload.php';
+    return store_upload($file, AVATAR_DIR, AVATAR_EXTS, 'Photo');
+}
+
+function avatar_commit($tempName, $userId)
+{
+    if (!$tempName || (int) $userId <= 0) {
+        return false;
+    }
+    $ext = pathinfo($tempName, PATHINFO_EXTENSION);
+    avatar_delete($userId);
+    if (!rename(AVATAR_DIR . '/' . $tempName, AVATAR_DIR . '/' . (int) $userId . '.' . $ext)) {
+        avatar_discard($tempName);
+        return false;
+    }
+    return true;
+}
+
+function avatar_discard($tempName)
+{
+    if ($tempName) {
+        @unlink(AVATAR_DIR . '/' . basename($tempName));
+    }
+}
+
+/**
  * <img> URL for a user's photo, for pages one folder deep (member/, staff/, ...).
  * The ?v= part changes when the photo changes, so browsers fetch the new one.
  */

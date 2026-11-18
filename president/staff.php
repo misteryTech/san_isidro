@@ -94,6 +94,8 @@ $result = paginate($result);
                 <div class="modal-body">
                     <div class="row g-3">
 
+                    <?php include __DIR__ . '/../templates/photo_capture.php'; ?>
+
                     <div class="col-md-4">
                         <label class="form-label">First Name</label>
                         <input type="text" name="first_name" class="form-control" required>
