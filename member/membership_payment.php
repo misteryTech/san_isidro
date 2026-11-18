@@ -41,6 +41,13 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                     <h5 class="card-title">Membership Fee</h5>
                     <?php if ($membership->num_rows > 0): ?>
                         <span class="badge bg-success fs-6">Already Paid</span>
+                        <div class="mt-2">
+                        <?php while ($fee = $membership->fetch_assoc()): ?>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-receipt="membership:<?= (int) $fee['id'] ?>">
+                                <i class="bi bi-receipt"></i> View receipt<?= $fee['receipt_no'] ? ' #' . e($fee['receipt_no']) : '' ?>
+                            </button>
+                        <?php endwhile; ?>
+                        </div>
                     <?php else: ?>
                         <span class="badge bg-danger fs-6">Not Paid</span>
                     <?php endif; ?>
@@ -63,16 +70,19 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                                     <th>Amount</th>
                                     <th>Payment Date</th>
                                     <th>Status</th>
+                                    <th>Receipt</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php while ($row = $monthly_dues->fetch_assoc()): ?>
                                     <tr>
-                                        <td><?php echo date('F', strtotime($row['month'])); ?></td>
-                                        <td><?php echo date('Y', strtotime($row['month'])); ?></td>
+                                        <?php $yearOnly = preg_match('/^\d{4}$/', (string) $row['month']); // old YEAR column ?>
+                                        <td><?= $yearOnly ? '—' : e(date('F', strtotime($row['month']))) ?></td>
+                                        <td><?= $yearOnly ? e($row['month']) : e(date('Y', strtotime($row['month']))) ?></td>
                                         <td><?php echo number_format($row['amount'], 2); ?></td>
-                                        <td><?php echo date('Y-m-d', strtotime($row['month'])); ?></td>
+                                        <td><?= !empty($row['paid_at']) ? e(date('Y-m-d', strtotime($row['paid_at']))) : '—' ?></td>
                                         <td><?php echo htmlspecialchars($row['status']); ?></td>
+                                        <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="monthly:<?= (int) $row['id'] ?>"><i class="bi bi-receipt"></i> View</button></td>
                                     </tr>
                                 <?php endwhile; ?>
                             </tbody>
@@ -95,8 +105,9 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                         <ul class="list-group list-group-flush mt-2">
                             <?php while ($row = $regional->fetch_assoc()): ?>
                                 <li class="list-group-item">
-                                    <?php echo htmlspecialchars($row['description'] ?? 'Regional Fee'); ?> -
+                                    <?php echo htmlspecialchars($row['region'] ?? 'Regional Fee'); ?> -
                                     <?php echo number_format($row['amount'], 2); ?>
+                                    <button type="button" class="btn btn-sm btn-link p-0 ms-2" data-receipt="regional:<?= (int) $row['id'] ?>"><i class="bi bi-receipt"></i> Receipt</button>
                                 </li>
                             <?php endwhile; ?>
                         </ul>
@@ -123,3 +134,4 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
 $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
+<script src="../assets/js/receipt.js"></script>

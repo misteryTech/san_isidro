@@ -2,10 +2,15 @@
 require_once __DIR__ . '/../../../includes/auth.php';
 require_access_api('treasurer', 'payments'); // treasurer, or staff granted payment access
 require_once __DIR__ . '/../../../database/connection.php';
+require_once __DIR__ . '/../../../includes/fees.php';
 
-function back($status)
+/** Back to the payment page; on success it opens the new receipt. */
+function back($status, $message = '', $receipt = '')
 {
-    header("Location: ../../membership_payment.php?status=" . $status);
+    $q = ['status' => $status];
+    if ($message !== '') $q['msg'] = $message;
+    if ($receipt !== '') $q['receipt'] = $receipt;
+    header("Location: ../../membership_payment.php?" . http_build_query($q));
     exit;
 }
 
@@ -17,41 +22,61 @@ $month   = $_POST['month'] ?? '';          // <input type="month"> sends "YYYY-M
 $region  = trim($_POST['region'] ?? '');
 $today   = date('Y-m-d');
 
-if ($osca_id === '' || $receipt === '' || $amount === false || $amount <= 0) {
-    back('error');
+if ($osca_id === '' || $amount === false || $amount <= 0 || !isset(FEE_TYPES[$type])) {
+    back('error', 'Please choose a fee and try again.');
 }
+if ($receipt === '' || !preg_match('/^[A-Za-z0-9\-\/ ]{1,50}$/', $receipt)) {
+    back('error', 'Receipt No. may only contain letters, numbers, - and /.');
+}
+
+$table   = FEE_TYPES[$type]['table'];
+$columns = fee_columns($conn, $table);
+$values  = ['osca_id' => $osca_id, 'amount' => $amount, 'status' => 'paid', 'receipt_no' => $receipt];
 
 switch ($type) {
+    case 'membership':
+        $values['due_date'] = $today;
+        break;
 
-  case 'membership':
-    $stmt = $conn->prepare("INSERT INTO membership_fees (osca_id, amount, due_date, status, receipt_no)
-                            VALUES (?, ?, ?, 'paid', ?)");
-    $stmt->bind_param("sdss", $osca_id, $amount, $today, $receipt);
-    break;
+    case 'monthly':
+        if (!preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $month, $m)) {
+            back('error', 'Please choose the month being paid.');
+        }
+        // Until the receipts setup script is run this column is YEAR(4) and can
+        // only hold the year; afterwards it is a DATE and keeps the month too.
+        $values['month'] = strpos($columns['month'] ?? '', 'year') === 0 ? $m[1] : $month . '-01';
+        break;
 
-  case 'monthly':
-    // Store the first day of the chosen month. Previously only the year number
-    // was written into this date column, so the month was lost.
-    if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
-        back('error');
-    }
-    $monthDate = $month . '-01';
-    $stmt = $conn->prepare("INSERT INTO monthly_dues (osca_id, amount, month, status, receipt_no)
-                            VALUES (?, ?, ?, 'paid', ?)");
-    $stmt->bind_param("sdss", $osca_id, $amount, $monthDate, $receipt);
-    break;
-
-  case 'regional':
-    if ($region === '') {
-        back('error');
-    }
-    $stmt = $conn->prepare("INSERT INTO regional_fees (osca_id, amount, region, due_date, status, receipt_no)
-                            VALUES (?, ?, ?, ?, 'paid', ?)");
-    $stmt->bind_param("sdsss", $osca_id, $amount, $region, $today, $receipt);
-    break;
-
-  default:
-    back('error');
+    case 'regional':
+        if ($region === '') {
+            back('error', 'Please enter the region.');
+        }
+        if (strpos($columns['receipt_no'] ?? '', 'int') === 0 && !ctype_digit($receipt)) {
+            back('error', 'For regional fees the Receipt No. must be numbers only (until the receipts setup script is run).');
+        }
+        $values['region']   = $region;
+        $values['due_date'] = $today;
+        break;
 }
 
-back($stmt->execute() ? 'success' : 'error');
+// Who took the payment (new column; skipped until the setup script is run)
+if (isset($columns['recorded_by'])) {
+    $values['recorded_by'] = fee_recorder();
+}
+
+$names = array_keys($values);
+$sql   = "INSERT INTO `$table` (`" . implode('`, `', $names) . "`) VALUES (" . implode(', ', array_fill(0, count($names), '?')) . ")";
+$types = '';
+foreach ($names as $n) $types .= $n === 'amount' ? 'd' : 's';
+$params = array_values($values);
+
+try {
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param($types, ...$params);
+    $stmt->execute();
+} catch (mysqli_sql_exception $ex) {
+    error_log('process_payment: ' . $ex->getMessage());
+    back('error', 'The payment could not be saved. Please check the details and try again.');
+}
+
+back('success', '', $type . ':' . $stmt->insert_id);
