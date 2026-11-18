@@ -7,11 +7,11 @@ require_once __DIR__ . '/../database/connection.php';
 /* =======================
    VALIDATE OSCA ID
 ======================= */
-if (empty($_GET['osca_id'])) {
+$osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
+if ($osca_id === null || $osca_id === '') {
     echo "<div class='alert alert-danger'>Invalid OSCA ID.</div>";
     exit;
 }
-$osca_id = $_GET['osca_id'];
 
 /* =======================
    FETCH USER INFO

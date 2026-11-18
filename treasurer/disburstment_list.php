@@ -111,7 +111,7 @@ $conn->close();
                                     <td><?= !empty($row['released_date']) ? htmlspecialchars($row['released_date']) : '-' ?></td>
                                     <td><?= !empty($row['released']) && $row['released'] === '1' ? 'Released' : 'Pending' ?></td>
                                     <td>
-                                        <a href="view_deceased_profile.php?osca_id=<?= urlencode($row['osca_id']); ?>">
+                                        <a href="<?= e(page_link('view_deceased_profile', 'osca', $row['osca_id'])) ?>">
                                             <button class="btn btn-primary btn-sm">View</button>
                                         </a>
                                     </td>

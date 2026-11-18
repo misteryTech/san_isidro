@@ -173,7 +173,7 @@ $result = paginate($result);
                     <td><?= htmlspecialchars($row['osca_id']); ?></td>
                     <td><?= htmlspecialchars($row['updated_at'] ?? ''); ?></td>
                     <td>
-                      <a href="view_deceased_profile.php?osca_id=<?= urlencode($row['osca_id']); ?>" class="btn btn-sm btn-outline-primary">
+                      <a href="<?= e(page_link('view_deceased_profile', 'osca', $row['osca_id'])) ?>" class="btn btn-sm btn-outline-primary">
                         <i class="bi bi-eye"></i> View
                       </a>
                     </td>

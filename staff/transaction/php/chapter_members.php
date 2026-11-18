@@ -1,6 +1,6 @@
 <?php
 /**
- * Members registered to one chapter: chapter_members.php?id=<chapter id>
+ * Members registered to one chapter: chapter_members.php?ref=<chapter token>
  * Members store the chapter code (a few older records store the name),
  * so both are matched.
  */
@@ -9,7 +9,7 @@ require_role_api('staff');
 require_once __DIR__ . '/../../../database/connection.php';
 header('Content-Type: application/json');
 
-$id = (int) ($_GET['id'] ?? 0);
+$id = (int) ref_value('chapter');   // from the token, never a plain id
 $stmt = $conn->prepare("SELECT chapter_code, chapter_name FROM chapters WHERE id = ? LIMIT 1");
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -31,7 +31,7 @@ $stmt->execute();
 $members = [];
 foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $m) {
     $members[] = [
-        'id'         => (int) $m['id'],
+        'profile'    => page_link('view_user', 'user', $m['id']),
         'name'       => trim(preg_replace('/\s+/', ' ', $m['last_name'] . ', ' . $m['first_name'] . ' ' . $m['middle_name'])),
         'osca_id'    => $m['osca_id'],
         'account'    => $m['account'] ?: 'Associate',

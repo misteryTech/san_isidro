@@ -4,7 +4,7 @@ require_role_page('president');
 ob_start();
 require_once __DIR__ . '/../database/connection.php';
 
-$osca_id = $_GET['osca_id'] ?? null;
+$osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
 ?>
 
 <section class="section">
@@ -196,7 +196,8 @@ $osca_id = $_GET['osca_id'] ?? null;
                                             Approve
                                         </button>
 
-                                        <a href="decline_request.php?osca_id=<?= urlencode($osca_id); ?>"
+                                        <?php /* NOTE: decline_request.php does not exist yet - this button leads to "not found" */ ?>
+                                        <a href="<?= e(page_link('decline_request', 'osca', $osca_id)) ?>"
                                         class="btn btn-danger btn-sm">
                                             Decline
                                         </a>

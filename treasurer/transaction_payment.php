@@ -78,7 +78,7 @@ $result = paginate($result);
                                               Release
                                           </button>
 
-                                         <a class="btn btn-primary btn-sm" href="view_deceased_profile.php?osca_id=<?= e($row['osca_id']) ?>">Profile</a>
+                                         <a class="btn btn-primary btn-sm" href="<?= e(page_link('view_deceased_profile', 'osca', $row['osca_id'])) ?>">Profile</a>
                                       <?php endif; ?>
 
 

@@ -114,7 +114,7 @@ while ($row = $result->fetch_assoc()) {
                   <td class="text-nowrap">
                     <span class="badge bg-<?= $c['member_count'] ? 'primary' : 'secondary' ?> me-1"><?= (int) $c['member_count'] ?></span>
                     <button type="button" class="btn btn-sm btn-outline-primary chapter-members"
-                            data-id="<?= (int) $c['id'] ?>" data-name="<?= e($c['chapter_name']) ?>" <?= $c['member_count'] ? '' : 'disabled' ?>>
+                            data-ref="<?= e(url_token('chapter', $c['id'])) ?>" data-name="<?= e($c['chapter_name']) ?>" <?= $c['member_count'] ? '' : 'disabled' ?>>
                       <i class="bi bi-people"></i> View
                     </button>
                   </td>
@@ -344,7 +344,7 @@ document.getElementById('chapterForm').addEventListener('submit', function(e) {
       b.className = 'badge bg-' + (m.account === 'Regular' ? 'success' : 'secondary'); b.textContent = m.account; acc.appendChild(b);
       cell(tr, m.status); cell(tr, m.registered);
       const act = cell(tr, ''); const a = document.createElement('a');
-      a.href = 'view_user.php?id=' + m.id; a.className = 'btn btn-sm btn-outline-secondary'; a.textContent = 'Profile'; act.appendChild(a);
+      a.href = m.profile; a.className = 'btn btn-sm btn-outline-secondary'; a.textContent = 'Profile'; act.appendChild(a);
       body.appendChild(tr);
     });
     if (!list.length) { const tr = document.createElement('tr'); const td = cell(tr, q ? 'No member matches your search.' : 'No members in this chapter.'); td.colSpan = 7; td.className = 'text-center text-muted'; body.appendChild(tr); }
@@ -359,7 +359,7 @@ document.getElementById('chapterForm').addEventListener('submit', function(e) {
     body.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>';
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
     try {
-      const data = await fetch('transaction/php/chapter_members.php?id=' + encodeURIComponent(btn.dataset.id)).then(r => r.json());
+      const data = await fetch('transaction/php/chapter_members.php?ref=' + encodeURIComponent(btn.dataset.ref)).then(r => r.json());
       if (data.status !== 'success') throw new Error(data.message);
       members = data.members;
       render();

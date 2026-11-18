@@ -1,6 +1,6 @@
 <?php
 /**
- * Serves a profile photo: avatar.php?id=<user id>
+ * Serves a profile photo: avatar.php?ref=<user token>
  * Logged-in users only. Shows a default picture when the user has no photo.
  */
 require_once __DIR__ . '/includes/auth.php';
@@ -11,7 +11,7 @@ if (current_role() === null) {
     exit;
 }
 
-$file = avatar_file($_GET['id'] ?? 0);
+$file = avatar_file((int) ref_value('user'));
 
 // Private: only the logged-in user's browser may cache it.
 header('Cache-Control: private, max-age=86400');

@@ -9,12 +9,12 @@ require_once __DIR__ . '/../database/connection.php';
 | VALIDATE USER ID
 |-----------------------------------------------------------
 */
-if (empty($_GET['user_id'])) {
+$user_id = (int) ref_value('user');   // from the link token, never a plain id
+if ($user_id <= 0) {
     echo "<div class='alert alert-danger'>Invalid User ID.</div>";
     exit;
 }
 
-$user_id = (int) $_GET['user_id'];
 
 /*
 |-----------------------------------------------------------
@@ -117,7 +117,7 @@ $firstUnpaidId = $unpaid[0]['id'] ?? null;
 <div class="row mb-3">
     <div class="col-lg-6">
         <form method="GET" class="d-flex gap-2">
-            <input type="hidden" name="user_id" value="<?= e($user_id) ?>">
+            <input type="hidden" name="ref" value="<?= e(url_token('user', $user_id)) ?>">
 
             <select name="month" class="form-select">
                 <?php for ($m = 1; $m <= 12; $m++): ?>

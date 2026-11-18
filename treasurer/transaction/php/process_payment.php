@@ -79,4 +79,4 @@ try {
     back('error', 'The payment could not be saved. Please check the details and try again.');
 }
 
-back('success', '', $type . ':' . $stmt->insert_id);
+back('success', '', url_token('pay', $type . ':' . $stmt->insert_id));   // token, not the id

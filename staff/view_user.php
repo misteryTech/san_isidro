@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/avatar.php';
 require_once __DIR__ . '/../includes/fees.php';
 require_once __DIR__ . '/../includes/paginate.php';
 
-$id   = (int) ($_GET['id'] ?? 0);
+$id   = (int) ref_value('user');   // from the link token, never a plain id
 $user = null;
 if ($id > 0) {
     $stmt = $conn->prepare("SELECT * FROM user_table WHERE id = ?");
@@ -187,7 +187,7 @@ $detail    = function ($label, $value) {
                       <span class="badge bg-<?= in_array($p['status_raw'], ['paid', 'completed'], true) ? 'success' : 'warning' ?>"><?= e($p['status']) ?></span>
                     <?php endif; ?>
                   </td>
-                  <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e($p['type'] . ':' . $p['id']) ?>"><i class="bi bi-receipt"></i> View</button></td>
+                  <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e(url_token('pay', $p['type'] . ':' . $p['id'])) ?>"><i class="bi bi-receipt"></i> View</button></td>
                 </tr>
               <?php endwhile; ?>
             <?php else: ?>

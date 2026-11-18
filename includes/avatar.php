@@ -75,5 +75,5 @@ function avatar_discard($tempName)
 function avatar_url($userId)
 {
     $file = avatar_file($userId);
-    return '../avatar.php?id=' . (int) $userId . '&v=' . ($file ? filemtime($file) : 0);
+    return '../avatar.php?ref=' . url_token('user', (int) $userId) . '&v=' . ($file ? filemtime($file) : 0);
 }

@@ -151,7 +151,7 @@ $users = $userStmt->get_result();
                                                             data-bs-dismiss="modal">
                                                         Close
                                                     </button>
-                                                   <a href="view_payment_details.php?user_id=<?= urlencode($row['user_id']); ?>"
+                                                   <a href="<?= e(page_link('view_payment_details', 'user', $row['user_id'])) ?>"
                                                     class="btn btn-primary btn-sm">
                                                         View Deceased List
                                                     </a>

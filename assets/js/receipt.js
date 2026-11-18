@@ -1,7 +1,7 @@
 /*
  * Payment receipt modal with Print and Save.
- *   showReceipt('monthly', 12)            // from a page in member/, treasurer/, ...
- *   <button data-receipt="monthly:12">    // or any element with data-receipt
+ *   showReceipt(token)                    // token made by url_token('pay', 'monthly:12') in PHP
+ *   <button data-receipt="<token>">       // or any element with data-receipt
  * Data comes from ../receipt_data.php.
  */
 (function () {
@@ -162,7 +162,7 @@
         method: "POST", body: new URLSearchParams({ type: r.type, id: r.id, reason: res.value.trim() }),
       }).then((x) => x.json());
       if (out.status !== "success") throw new Error(out.message);
-      await window.showReceipt(r.type, r.id);           // show it with the VOID stamp
+      await window.showReceipt(r.ref);                  // show it with the VOID stamp
       window.dispatchEvent(new CustomEvent("payment:voided", { detail: { type: r.type, id: r.id } }));
     } catch (e) {
       btn.disabled = false;
@@ -170,7 +170,7 @@
     }
   }
 
-  window.showReceipt = async function (type, id) {
+  window.showReceipt = async function (ref) {
     ensureModal();
     const body = modal.querySelector("[data-body]");
     current = null;
@@ -178,7 +178,7 @@
     modal.querySelectorAll("[data-act]").forEach((b) => (b.disabled = true));
     bsModal.show();
     try {
-      const res = await fetch("../receipt_data.php?type=" + encodeURIComponent(type) + "&id=" + encodeURIComponent(id));
+      const res = await fetch("../receipt_data.php?ref=" + encodeURIComponent(ref));
       const data = await res.json();
       if (data.status !== "success") throw new Error(data.message || "Receipt not found.");
       current = data.receipt;
@@ -190,12 +190,11 @@
     }
   };
 
-  // Any element with data-receipt="type:id" opens the receipt
+  // Any element with data-receipt="<token>" opens the receipt
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-receipt]");
     if (!el) return;
     e.preventDefault();
-    const [type, id] = el.dataset.receipt.split(":");
-    window.showReceipt(type, id);
+    window.showReceipt(el.dataset.receipt);
   });
 })();

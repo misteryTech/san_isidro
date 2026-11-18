@@ -65,7 +65,7 @@ $conn->close();
                 <td><?php echo htmlspecialchars($user['account'] ?? ''); ?></td>
                 <td><?php echo htmlspecialchars($user['date_registration']); ?></td>
                 <td>
-                  <a href="view_user.php?id=<?= urlencode($user['id']); ?>"
+                  <a href="<?= e(page_link('view_user', 'user', $user['id'])) ?>"
                     class="btn btn-sm btn-primary">
                     View
                   </a>

@@ -1,5 +1,7 @@
 # Real database credentials (see database/db_config.example.php)
 database/db_config.php
+# Secret for URL tokens (created automatically on first use)
+database/app_key.php
 
 # User uploads (IDs, death certificates, receipts) are personal data, not code.
 # Files already committed stay tracked until removed deliberately.

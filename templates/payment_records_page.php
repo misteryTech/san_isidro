@@ -82,7 +82,7 @@ $voidSetup = void_ready($conn, 'membership') && void_ready($conn, 'mortuary');
                   <span class="badge bg-<?= in_array($r['status_raw'], ['paid', 'completed'], true) ? 'success' : 'warning' ?>"><?= e($r['status']) ?></span>
                 <?php endif; ?>
               </td>
-              <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e($r['type'] . ':' . $r['id']) ?>"><i class="bi bi-receipt"></i> View</button></td>
+              <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e(url_token('pay', $r['type'] . ':' . $r['id'])) ?>"><i class="bi bi-receipt"></i> View</button></td>
             </tr>
           <?php endwhile; ?>
         <?php else: ?>

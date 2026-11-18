@@ -75,7 +75,7 @@ $result = paginate($result);
                                         </span>
                                     </td>
                                     <td>
-                                            <a href="view_payment_request.php?osca_id=<?= urlencode($row['prr_osca_id']); ?>"
+                                            <a href="<?= e(page_link('view_payment_request', 'osca', $row['prr_osca_id'])) ?>"
                                                 class="btn btn-primary btn-sm">
                                                 View
                                             </a>

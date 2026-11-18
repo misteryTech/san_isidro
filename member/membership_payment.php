@@ -43,7 +43,7 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                         <span class="badge bg-success fs-6">Already Paid</span>
                         <div class="mt-2">
                         <?php while ($fee = $membership->fetch_assoc()): ?>
-                            <button type="button" class="btn btn-sm btn-outline-primary" data-receipt="membership:<?= (int) $fee['id'] ?>">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e(url_token('pay', 'membership:' . (int) $fee['id'])) ?>">
                                 <i class="bi bi-receipt"></i> View receipt<?= $fee['receipt_no'] ? ' #' . e($fee['receipt_no']) : '' ?>
                             </button>
                         <?php endwhile; ?>
@@ -82,7 +82,7 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                                         <td><?php echo number_format($row['amount'], 2); ?></td>
                                         <td><?= !empty($row['paid_at']) ? e(date('Y-m-d', strtotime($row['paid_at']))) : '—' ?></td>
                                         <td><?php echo htmlspecialchars($row['status']); ?></td>
-                                        <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="monthly:<?= (int) $row['id'] ?>"><i class="bi bi-receipt"></i> View</button></td>
+                                        <td><button type="button" class="btn btn-sm btn-outline-primary" data-receipt="<?= e(url_token('pay', 'monthly:' . (int) $row['id'])) ?>"><i class="bi bi-receipt"></i> View</button></td>
                                     </tr>
                                 <?php endwhile; ?>
                             </tbody>
@@ -107,7 +107,7 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                                 <li class="list-group-item">
                                     <?php echo htmlspecialchars($row['region'] ?? 'Regional Fee'); ?> -
                                     <?php echo number_format($row['amount'], 2); ?>
-                                    <button type="button" class="btn btn-sm btn-link p-0 ms-2" data-receipt="regional:<?= (int) $row['id'] ?>"><i class="bi bi-receipt"></i> Receipt</button>
+                                    <button type="button" class="btn btn-sm btn-link p-0 ms-2" data-receipt="<?= e(url_token('pay', 'regional:' . (int) $row['id'])) ?>"><i class="bi bi-receipt"></i> Receipt</button>
                                 </li>
                             <?php endwhile; ?>
                         </ul>

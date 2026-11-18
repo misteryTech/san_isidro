@@ -10,6 +10,8 @@
  * which is set by assets/js/transaction/login.php.
  */
 
+require_once __DIR__ . '/url_token.php'; // opaque ids in links
+
 if (session_status() === PHP_SESSION_NONE) {
     // HttpOnly: JS can't read the session cookie.
     // SameSite=Lax: other sites can't POST to our handlers with the user's

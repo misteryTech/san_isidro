@@ -138,7 +138,7 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
                                     <td><?= htmlspecialchars($row['osca_id']); ?></td>
                                     <td><?= htmlspecialchars($row['updated_at'] ?? ''); ?></td>
                                     <td>
-                                            <a href="view_deceased_profile.php?osca_id=<?= urlencode($row['osca_id']); ?>">
+                                            <a href="<?= e(page_link('view_deceased_profile', 'osca', $row['osca_id'])) ?>">
                                                 <button class="btn btn-primary btn-sm">View</button>
                                             </a>
                                     </td>

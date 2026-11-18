@@ -1,5 +1,10 @@
 RewriteEngine On
 
+# Clean links with an encrypted token instead of an id (includes/url_token.php):
+#   staff/view_user-<token>   ->   staff/view_user.php?ref=<token>
+# Same folder depth on purpose, so the pages' relative links keep working.
+RewriteRule ^((?:member|staff|treasurer|president)/[a-z_]+)-([A-Za-z0-9_-]{20,})$ $1.php?ref=$2 [L,QSA]
+
 # Remove .php extension
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.php -f

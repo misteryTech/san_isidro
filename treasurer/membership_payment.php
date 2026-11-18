@@ -106,7 +106,7 @@ $result = $dataStmt->get_result();
 
           <?php
             // Result of the last payment (process_payment.php); on success the receipt opens below
-            $savedReceipt = preg_match('/^(membership|monthly|regional):\d+$/', $_GET['receipt'] ?? '') ? $_GET['receipt'] : '';
+            $savedReceipt = url_token_value('pay', $_GET['receipt'] ?? '') !== null ? $_GET['receipt'] : '';   // receipt token
             if (($_GET['status'] ?? '') === 'success') {
                 echo "<div class='alert alert-success d-flex justify-content-between align-items-center'>Payment recorded."
                    . ($savedReceipt ? " <button type='button' class='btn btn-sm btn-success' data-receipt='" . e($savedReceipt) . "'><i class='bi bi-receipt'></i> View receipt</button>" : '')
@@ -349,9 +349,9 @@ $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
 <script src="../assets/js/receipt.js"></script>
-<?php if (!empty($savedReceipt)): [$rType, $rId] = explode(':', $savedReceipt); ?>
+<?php if (!empty($savedReceipt)): ?>
 <script>
   // Just recorded a payment: show its receipt for printing / saving
-  document.addEventListener('DOMContentLoaded', () => showReceipt(<?= json_encode($rType) ?>, <?= (int) $rId ?>));
+  document.addEventListener('DOMContentLoaded', () => showReceipt(<?= json_encode($savedReceipt) ?>));
 </script>
 <?php endif; ?>
