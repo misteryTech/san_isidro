@@ -78,7 +78,6 @@ $result = $stmt->get_result();
                                     </td>
                                 </tr>
 
-                                <?php include("transaction_modal.php"); ?>
                             <?php endwhile; ?>
 
                         <?php else: ?>
@@ -105,4 +104,3 @@ $conn->close();
 $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
-<script src="transaction/js/dashboard.js"></script>

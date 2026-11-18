@@ -5,7 +5,7 @@ ob_start();
 require_once __DIR__ . '/../database/connection.php';
 
 $stmt = $conn->prepare("
-  SELECT * FROM user_table AS ut WHERE status = 'Deceased'
+  SELECT id, first_name, last_name, osca_id, date_registration FROM user_table AS ut WHERE status = 'Deceased'
 ");
 
 $stmt->execute();
@@ -42,7 +42,6 @@ $result = $stmt->get_result();
 
                                 </tr>
 
-                                <?php include("transaction_modal.php"); ?>
                             <?php endwhile; ?>
 
                         <?php else: ?>
@@ -71,4 +70,3 @@ $conn->close();
 $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
-<script src="transaction/js/dashboard.js"></script>
