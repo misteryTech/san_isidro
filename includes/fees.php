@@ -93,7 +93,7 @@ function payment_normalize($type, array $f)
         'id'          => (int) $f['id'],
         'fee'         => FEE_TYPES[$type]['label'],
         'period'      => $period,
-        'method'      => $type === 'mortuary' ? ucfirst((string) ($f['payment_method'] ?? '')) : 'Cash',
+        'method'      => $type === 'mortuary' ? (['walkin' => 'Walk-in', 'cashless' => 'Cashless'][strtolower((string) ($f['payment_method'] ?? ''))] ?? ucfirst((string) ($f['payment_method'] ?? ''))) : 'Cash',
         'receipt_no'  => (string) ($f['receipt_no'] ?? ($f['reference_no'] ?? '')),
         'reference_no'=> (string) ($f['reference_no'] ?? ''),
         'amount_raw'  => (float) $f['amount'],
@@ -105,6 +105,7 @@ function payment_normalize($type, array $f)
         'osca_id'     => (string) $f['osca_id'],
         'recorded_by' => (string) ($f['recorded_by'] ?? ($f['transact_by'] ?? '')),
         'released'    => !empty($f['payment_released']),
+        'benefit_id'  => (int) ($f['deceased_benefit_id'] ?? 0),   // mortuary: which deceased member it is for
         'voided'      => $status === 'voided',
         'voided_at'   => !empty($f['voided_at']) ? date('F j, Y g:i A', strtotime($f['voided_at'])) : '',
         'voided_by'   => (string) ($f['voided_by'] ?? ''),
@@ -177,6 +178,28 @@ function payment_records(mysqli $conn, $type = '', $status = '')
     }
     usort($all, fn($a, $b) => strcmp((string) $b['date_raw'], (string) $a['date_raw']) ?: $b['id'] <=> $a['id']);
     return payment_add_members($conn, $all);
+}
+
+/**
+ * All payments of ONE member (every type), newest first. Includes voided ones
+ * (check $r['voided']); the caller decides whether to show or count them.
+ */
+function payment_records_for(mysqli $conn, $osca_id)
+{
+    $all = [];
+    foreach (FEE_TYPES as $t => $cfg) {
+        $sql = $t === 'mortuary'
+            ? "SELECT f.*, d.deceased_name FROM payments f LEFT JOIN deceased_benefit_applications d ON d.id = f.deceased_benefit_id WHERE f.osca_id = ?"
+            : "SELECT f.* FROM `{$cfg['table']}` f WHERE f.osca_id = ?";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("s", $osca_id);
+        $stmt->execute();
+        foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+            $all[] = payment_normalize($t, $row);
+        }
+    }
+    usort($all, fn($a, $b) => strcmp((string) $b['date_raw'], (string) $a['date_raw']) ?: $b['id'] <=> $a['id']);
+    return $all;
 }
 
 /**
