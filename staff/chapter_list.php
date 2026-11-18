@@ -28,7 +28,9 @@ $offset      = ($currentPage - 1) * $perPage;
 /* Fetch paginated + filtered chapters */
 $chapters = [];
 $stmt = $conn->prepare("
-    SELECT id, chapter_code, chapter_name, created_at
+    SELECT id, chapter_code, chapter_name, created_at,
+           (SELECT COUNT(*) FROM user_table u
+             WHERE u.position = 'member' AND (u.chapter = chapters.chapter_code OR u.chapter = chapters.chapter_name)) AS member_count
     FROM chapters
     WHERE chapter_code LIKE ? OR chapter_name LIKE ?
     ORDER BY chapter_name ASC
@@ -49,6 +51,13 @@ while ($row = $result->fetch_assoc()) {
         <div class="card-body">
 
           <h5 class="card-title">Chapters</h5>
+          <?php
+            // Overall member numbers for the summary line
+            $memberTotal = (int) $conn->query("SELECT COUNT(*) c FROM user_table WHERE position = 'member'")->fetch_assoc()['c'];
+            $noChapter   = (int) $conn->query("SELECT COUNT(*) c FROM user_table u WHERE u.position = 'member'
+                AND NOT EXISTS (SELECT 1 FROM chapters ch WHERE ch.chapter_code = u.chapter OR ch.chapter_name = u.chapter)")->fetch_assoc()['c'];
+          ?>
+          <p class="small text-muted"><?= number_format($memberTotal) ?> registered members<?= $noChapter ? ' &middot; ' . $noChapter . ' without a chapter' : '' ?></p>
 
           <!-- Toolbar -->
           <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
@@ -90,6 +99,7 @@ while ($row = $result->fetch_assoc()) {
                 <th>#</th>
                 <th>Chapter Code</th>
                 <th>Chapter Name</th>
+                <th>Members</th>
                 <th>Date Created</th>
                 <th>Action</th>
               </tr>
@@ -101,6 +111,13 @@ while ($row = $result->fetch_assoc()) {
                   <td><?= $offset + $i + 1 ?></td>
                   <td><?= htmlspecialchars($c['chapter_code']) ?></td>
                   <td><?= htmlspecialchars($c['chapter_name']) ?></td>
+                  <td class="text-nowrap">
+                    <span class="badge bg-<?= $c['member_count'] ? 'primary' : 'secondary' ?> me-1"><?= (int) $c['member_count'] ?></span>
+                    <button type="button" class="btn btn-sm btn-outline-primary chapter-members"
+                            data-id="<?= (int) $c['id'] ?>" data-name="<?= e($c['chapter_name']) ?>" <?= $c['member_count'] ? '' : 'disabled' ?>>
+                      <i class="bi bi-people"></i> View
+                    </button>
+                  </td>
                   <td><?= date('M d, Y', strtotime($c['created_at'])) ?></td>
                   <td>
                     <button class="btn btn-sm btn-warning"
@@ -120,7 +137,7 @@ while ($row = $result->fetch_assoc()) {
               <?php endforeach; ?>
             <?php else: ?>
               <tr>
-                <td colspan="5" class="text-center text-muted py-3">
+                <td colspan="6" class="text-center text-muted py-3">
                   <?= $search ? 'No chapters matched your search.' : 'No chapters found.' ?>
                 </td>
               </tr>
@@ -287,4 +304,70 @@ document.getElementById('chapterForm').addEventListener('submit', function(e) {
     }
   });
 });
+</script>
+
+<!-- Members of a chapter -->
+<div class="modal fade" id="chapterMembersModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-people"></i> <span id="cmTitle">Members</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="cmSearch" class="form-control mb-2" placeholder="Search name or OSCA ID...">
+        <p class="small text-muted mb-2" id="cmCount"></p>
+        <table class="table table-sm">
+          <thead><tr><th>#</th><th>Name</th><th>OSCA ID</th><th>Account</th><th>Status</th><th>Registered</th><th></th></tr></thead>
+          <tbody id="cmBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// "View" in the Members column: who is registered to that chapter
+(() => {
+  const modalEl = document.getElementById('chapterMembersModal');
+  const body = document.getElementById('cmBody'), count = document.getElementById('cmCount'), search = document.getElementById('cmSearch');
+  let members = [];
+
+  const cell = (tr, text) => { const td = document.createElement('td'); td.textContent = text; tr.appendChild(td); return td; };
+  const render = () => {
+    const q = search.value.trim().toLowerCase();
+    const list = q ? members.filter(m => (m.name + ' ' + m.osca_id).toLowerCase().includes(q)) : members;
+    body.innerHTML = '';
+    list.forEach((m, i) => {
+      const tr = document.createElement('tr');
+      cell(tr, i + 1); cell(tr, m.name); cell(tr, m.osca_id);
+      const acc = cell(tr, ''); const b = document.createElement('span');
+      b.className = 'badge bg-' + (m.account === 'Regular' ? 'success' : 'secondary'); b.textContent = m.account; acc.appendChild(b);
+      cell(tr, m.status); cell(tr, m.registered);
+      const act = cell(tr, ''); const a = document.createElement('a');
+      a.href = 'view_user.php?id=' + m.id; a.className = 'btn btn-sm btn-outline-secondary'; a.textContent = 'Profile'; act.appendChild(a);
+      body.appendChild(tr);
+    });
+    if (!list.length) { const tr = document.createElement('tr'); const td = cell(tr, q ? 'No member matches your search.' : 'No members in this chapter.'); td.colSpan = 7; td.className = 'text-center text-muted'; body.appendChild(tr); }
+    count.textContent = q ? list.length + ' of ' + members.length + ' members' : members.length + ' member' + (members.length === 1 ? '' : 's');
+  };
+
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.chapter-members');
+    if (!btn) return;
+    document.getElementById('cmTitle').textContent = btn.dataset.name;
+    members = []; search.value = ''; count.textContent = '';
+    body.innerHTML = '<tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-primary"></div></td></tr>';
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    try {
+      const data = await fetch('transaction/php/chapter_members.php?id=' + encodeURIComponent(btn.dataset.id)).then(r => r.json());
+      if (data.status !== 'success') throw new Error(data.message);
+      members = data.members;
+      render();
+    } catch (err) {
+      body.innerHTML = '';
+      const tr = document.createElement('tr'); const td = cell(tr, err.message || 'Could not load the members.'); td.colSpan = 7; td.className = 'text-danger'; body.appendChild(tr);
+    }
+  });
+  search.addEventListener('input', render);
+})();
 </script>
