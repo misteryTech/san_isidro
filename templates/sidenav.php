@@ -37,6 +37,7 @@ $menus = [
         ]],
         ['Payment', 'bi bi-currency-dollar', [
             ['payment_list', 'Payment List'],
+            ['payment_records', 'Payment Records'],
         ]],
         ['Transaction', 'bi bi-folder', [
             ['chapter_report', 'Chapter Report'],
@@ -54,6 +55,7 @@ $menus = [
         ['Payment', 'bi bi-cash', [
             ['walkin_payment', 'Walkin Payment'],
             ['membership_payment', 'Membership Payment'],
+            ['payment_records', 'Payment Records'],
         ], ['view_payment_details', 'payment_request']],
         ['Transaction', 'bi bi-cash', [
             ['transaction_payment', 'Release Payment'],

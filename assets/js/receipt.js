@@ -27,13 +27,18 @@
     .si-receipt .amt span{font-size:13px;color:#666}
     .si-receipt .amt b{font-size:22px}
     .si-receipt .ft{text-align:center;font-size:11px;color:#777;margin-top:10px}
-    .si-receipt .paid{display:inline-block;border:2px solid #198754;color:#198754;font-weight:700;padding:1px 10px;border-radius:4px;font-size:12px;letter-spacing:.1em}`;
+    .si-receipt .paid{display:inline-block;border:2px solid #198754;color:#198754;font-weight:700;padding:1px 10px;border-radius:4px;font-size:12px;letter-spacing:.1em}
+    .si-receipt{position:relative;overflow:hidden}
+    .si-receipt .void-stamp{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);border:6px solid rgba(220,53,69,.75);color:rgba(220,53,69,.75);font-size:64px;font-weight:900;letter-spacing:.15em;padding:0 18px;border-radius:10px;pointer-events:none}
+    .si-receipt .void-box{border:1px solid #f1aeb5;background:#f8d7da;color:#842029;border-radius:4px;padding:8px 10px;font-size:12px;margin-top:10px;text-align:left}
+    .si-receipt .void-tag{display:inline-block;border:2px solid #dc3545;color:#dc3545;font-weight:700;padding:1px 10px;border-radius:4px;font-size:12px;letter-spacing:.1em}`;
 
   function receiptHtml(r) {
     const row = (k, v) => (v ? `<tr><td class="k">${esc(k)}</td><td class="v">${esc(v)}</td></tr>` : "");
-    const ref = { membership: "MF", monthly: "MD", regional: "RF" }[r.type] + "-" + String(r.id).padStart(6, "0");
+    const ref = { membership: "MF", monthly: "MD", regional: "RF", mortuary: "MC" }[r.type] + "-" + String(r.id).padStart(6, "0");
     return `
       <div class="si-receipt">
+        ${r.voided ? '<div class="void-stamp">VOID</div>' : ""}
         <div class="hd">
           <img src="${LOGO}" alt="" crossorigin="anonymous">
           <div class="org">Barangay San Isidro</div>
@@ -47,13 +52,16 @@
           ${row("OSCA ID", r.osca_id)}
           ${row("Chapter", r.chapter)}
           ${row("Payment For", r.fee + (r.period ? " — " + r.period : ""))}
+          ${r.type === "mortuary" ? row("Method", r.method) : ""}
+          ${r.type === "mortuary" && r.reference_no && r.reference_no !== r.receipt_no ? row("Reference No.", r.reference_no) : ""}
         </table>
         <div class="amt"><span>AMOUNT PAID</span><b>&#8369;${esc(r.amount)}</b></div>
         <table>
           ${row("Status", r.status)}
           ${row("Received By", r.recorded_by)}
         </table>
-        <div class="ft"><span class="paid">PAID</span><br><br>
+        ${r.voided ? `<div class="void-box"><b>VOIDED</b> ${esc(r.voided_at)}${r.voided_by ? " by " + esc(r.voided_by) : ""}<br>Reason: ${esc(r.void_reason || "—")}</div>` : ""}
+        <div class="ft">${r.voided ? '<span class="void-tag">VOID</span>' : '<span class="paid">PAID</span>'}<br><br>
           Reference ${esc(ref)} &middot; Printed ${esc(new Date().toLocaleString())}<br>
           Thank you! Please keep this receipt.</div>
       </div>`;
@@ -79,6 +87,7 @@
           </div>
           <div class="modal-body bg-light" data-body></div>
           <div class="modal-footer">
+            <button type="button" class="btn btn-outline-danger me-auto d-none" data-act="void"><i class="bi bi-x-octagon"></i> Void</button>
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
             <button type="button" class="btn btn-outline-primary" data-act="save"><i class="bi bi-download"></i> Save</button>
             <button type="button" class="btn btn-primary" data-act="print"><i class="bi bi-printer"></i> Print</button>
@@ -89,7 +98,10 @@
     bsModal = new bootstrap.Modal(modal);
     modal.addEventListener("click", (e) => {
       const act = e.target.closest("[data-act]");
-      if (act && current) (act.dataset.act === "print" ? printReceipt : saveReceipt)(current, act);
+      if (!act || !current) return;
+      if (act.dataset.act === "print") printReceipt(current, act);
+      else if (act.dataset.act === "save") saveReceipt(current, act);
+      else if (act.dataset.act === "void") voidReceipt(current, act);
     });
   }
 
@@ -133,6 +145,31 @@
     }
   }
 
+  // Void: reason required; the payment is kept and marked VOID
+  async function voidReceipt(r, btn) {
+    const res = await Swal.fire({
+      icon: "warning", title: "Void this payment?",
+      html: "<b>" + esc(r.fee) + "</b> &middot; &#8369;" + esc(r.amount) + (r.receipt_no ? " &middot; Receipt " + esc(r.receipt_no) : "") +
+            "<br><small>The payment is kept but marked VOID and no longer counts as paid. This cannot be undone.</small>",
+      input: "text", inputLabel: "Reason", inputPlaceholder: "e.g. Wrong member / duplicate entry / wrong amount",
+      showCancelButton: true, confirmButtonText: "Void payment", confirmButtonColor: "#dc3545",
+      inputValidator: (v) => (!v || !v.trim() ? "Please give a reason." : null),
+    });
+    if (!res.isConfirmed) return;
+    btn.disabled = true;
+    try {
+      const out = await fetch("../void_payment.php", {
+        method: "POST", body: new URLSearchParams({ type: r.type, id: r.id, reason: res.value.trim() }),
+      }).then((x) => x.json());
+      if (out.status !== "success") throw new Error(out.message);
+      await window.showReceipt(r.type, r.id);           // show it with the VOID stamp
+      window.dispatchEvent(new CustomEvent("payment:voided", { detail: { type: r.type, id: r.id } }));
+    } catch (e) {
+      btn.disabled = false;
+      Swal.fire("Not voided", e.message || "Network error. Please try again.", "error");
+    }
+  }
+
   window.showReceipt = async function (type, id) {
     ensureModal();
     const body = modal.querySelector("[data-body]");
@@ -147,6 +184,7 @@
       current = data.receipt;
       body.innerHTML = receiptHtml(current);
       modal.querySelectorAll("[data-act]").forEach((b) => (b.disabled = false));
+      modal.querySelector('[data-act="void"]').classList.toggle("d-none", !current.can_void);
     } catch (e) {
       body.innerHTML = '<div class="alert alert-danger mb-0">' + esc(e.message || "Could not load the receipt.") + "</div>";
     }

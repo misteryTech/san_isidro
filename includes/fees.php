@@ -1,15 +1,22 @@
 <?php
 /**
- * Membership fee records (membership / monthly / regional) and receipts.
- * Works both before and after database/fixes/2026-11-19_fee_receipts.sql
- * (which adds paid_at / recorded_by and makes monthly_dues.month a DATE).
+ * Payments: membership fees (membership / monthly / regional) and mortuary
+ * contributions (payments table: walk-in + cashless). Receipts, the Payment
+ * Records list, and voiding.
+ *
+ * Works before and after the setup scripts in database/fixes/
+ * (2026-11-19_fee_receipts.sql, 2026-11-19_void_payments.sql): optional
+ * columns are only used when they exist.
  */
 
 const FEE_TYPES = [
-    'membership' => ['table' => 'membership_fees', 'label' => 'Membership Fee'],
-    'monthly'    => ['table' => 'monthly_dues',    'label' => 'Monthly Dues'],
-    'regional'   => ['table' => 'regional_fees',   'label' => 'Regional Fee'],
+    'membership' => ['table' => 'membership_fees', 'label' => 'Membership Fee',        'status' => 'status',         'ok' => 'paid'],
+    'monthly'    => ['table' => 'monthly_dues',    'label' => 'Monthly Dues',          'status' => 'status',         'ok' => 'paid'],
+    'regional'   => ['table' => 'regional_fees',   'label' => 'Regional Fee',          'status' => 'status',         'ok' => 'paid'],
+    'mortuary'   => ['table' => 'payments',        'label' => 'Mortuary Contribution', 'status' => 'payment_status', 'ok' => 'completed'],
 ];
+
+const VOID_ROLES = ['treasurer', 'president'];
 
 /** Column name => SQL type for a table (cached per request). */
 function fee_columns(mysqli $conn, $table)
@@ -25,57 +32,176 @@ function fee_columns(mysqli $conn, $table)
     return $cache[$table];
 }
 
-/** "Name (Role)" of the logged-in user, for recorded_by. */
+/** "Name (Role)" of the logged-in user, for recorded_by / voided_by. */
 function fee_recorder()
 {
     return trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) . ' (' . ucfirst($_SESSION['position'] ?? '') . ')';
 }
 
+/** Has the void setup script been run for this table? */
+function void_ready(mysqli $conn, $type)
+{
+    return isset(FEE_TYPES[$type]) && isset(fee_columns($conn, FEE_TYPES[$type]['table'])['void_reason']);
+}
+
 /**
- * Everything a receipt shows, or null if not found.
- * $type is a FEE_TYPES key, $id the row id.
+ * One payment as a plain array (same shape for every type), or null.
  */
-function fee_receipt(mysqli $conn, $type, $id)
+function payment_record(mysqli $conn, $type, $id)
 {
     if (!isset(FEE_TYPES[$type])) {
         return null;
     }
     $table = FEE_TYPES[$type]['table'];
-    $stmt = $conn->prepare("SELECT f.*, u.first_name, u.middle_name, u.last_name, u.chapter
-                            FROM `$table` f
-                            LEFT JOIN user_table u ON u.osca_id = f.osca_id COLLATE utf8mb4_unicode_ci
-                            WHERE f.id = ? LIMIT 1");
+    if ($type === 'mortuary') {
+        $sql = "SELECT f.*, d.deceased_name FROM payments f
+                LEFT JOIN deceased_benefit_applications d ON d.id = f.deceased_benefit_id
+                WHERE f.id = ? LIMIT 1";
+    } else {
+        $sql = "SELECT f.* FROM `$table` f WHERE f.id = ? LIMIT 1";
+    }
+    $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $id);
     $stmt->execute();
     $f = $stmt->get_result()->fetch_assoc();
-    if (!$f) {
-        return null;
-    }
+    return $f ? payment_normalize($type, $f) : null;
+}
 
-    // What the payment covers
-    $period = '';
-    if ($type === 'monthly' && !empty($f['month'])) {
-        $period = preg_match('/^\d{4}$/', (string) $f['month'])
-            ? 'Year ' . $f['month']                                  // old YEAR column
-            : date('F Y', strtotime($f['month']));
+/** Turn a row from any payment table into the common shape. */
+function payment_normalize($type, array $f)
+{
+    $status = strtolower((string) ($f[FEE_TYPES[$type]['status']] ?? ''));
+
+    if ($type === 'monthly') {
+        $period = empty($f['month']) ? '' : (preg_match('/^\d{4}$/', (string) $f['month'])
+            ? 'Year ' . $f['month']                               // old YEAR column
+            : date('F Y', strtotime($f['month'])));
     } elseif ($type === 'regional') {
         $period = trim((string) ($f['region'] ?? ''));
+    } elseif ($type === 'mortuary') {
+        $period = trim((string) ($f['deceased_name'] ?? ''));
+        $period = $period !== '' ? 'for ' . $period : '';
+    } else {
+        $period = '';
     }
 
-    $paid = $f['paid_at'] ?? ($f['due_date'] ?? null);
+    $date = $f['paid_at'] ?? $f['payment_date'] ?? $f['due_date'] ?? null;
+    $hasTime = isset($f['paid_at']) || isset($f['payment_date']);
 
     return [
         'type'        => $type,
         'id'          => (int) $f['id'],
         'fee'         => FEE_TYPES[$type]['label'],
         'period'      => $period,
-        'receipt_no'  => (string) ($f['receipt_no'] ?? ''),
+        'method'      => $type === 'mortuary' ? ucfirst((string) ($f['payment_method'] ?? '')) : 'Cash',
+        'receipt_no'  => (string) ($f['receipt_no'] ?? ($f['reference_no'] ?? '')),
+        'reference_no'=> (string) ($f['reference_no'] ?? ''),
+        'amount_raw'  => (float) $f['amount'],
         'amount'      => number_format((float) $f['amount'], 2),
-        'status'      => ucfirst((string) ($f['status'] ?? 'paid')),
-        'paid_at'     => $paid ? date(isset($f['paid_at']) ? 'F j, Y g:i A' : 'F j, Y', strtotime($paid)) : '',
+        'status_raw'  => $status,
+        'status'      => ucfirst($status ?: 'paid'),
+        'date_raw'    => $date,
+        'paid_at'     => $date ? date($hasTime ? 'F j, Y g:i A' : 'F j, Y', strtotime($date)) : '',
         'osca_id'     => (string) $f['osca_id'],
-        'member'      => trim(preg_replace('/\s+/', ' ', ($f['first_name'] ?? '') . ' ' . ($f['middle_name'] ?? '') . ' ' . ($f['last_name'] ?? ''))),
-        'chapter'     => (string) ($f['chapter'] ?? ''),
-        'recorded_by' => (string) ($f['recorded_by'] ?? ''),
+        'recorded_by' => (string) ($f['recorded_by'] ?? ($f['transact_by'] ?? '')),
+        'released'    => !empty($f['payment_released']),
+        'voided'      => $status === 'voided',
+        'voided_at'   => !empty($f['voided_at']) ? date('F j, Y g:i A', strtotime($f['voided_at'])) : '',
+        'voided_by'   => (string) ($f['voided_by'] ?? ''),
+        'void_reason' => (string) ($f['void_reason'] ?? ''),
     ];
+}
+
+/** Add member name + chapter to records (one query for all of them). */
+function payment_add_members(mysqli $conn, array $records)
+{
+    $ids = array_values(array_unique(array_column($records, 'osca_id')));
+    $people = [];
+    foreach (array_chunk($ids, 500) as $chunk) {
+        $stmt = $conn->prepare("SELECT osca_id, first_name, middle_name, last_name, chapter FROM user_table
+                                WHERE osca_id IN (" . implode(',', array_fill(0, count($chunk), '?')) . ")");
+        $stmt->bind_param(str_repeat('s', count($chunk)), ...$chunk);
+        $stmt->execute();
+        foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $u) {
+            $people[$u['osca_id']] = $u;
+        }
+    }
+    foreach ($records as &$r) {
+        $u = $people[$r['osca_id']] ?? null;
+        $r['member']  = $u ? trim(preg_replace('/\s+/', ' ', $u['first_name'] . ' ' . $u['middle_name'] . ' ' . $u['last_name'])) : '';
+        $r['chapter'] = (string) ($u['chapter'] ?? '');
+    }
+    return $records;
+}
+
+/** Can the logged-in user void this payment? Returns [bool, reason-if-not]. */
+function payment_can_void(mysqli $conn, array $r)
+{
+    if (!in_array(current_role(), VOID_ROLES, true)) return [false, 'Only the treasurer or president can void payments.'];
+    if (!void_ready($conn, $r['type']))              return [false, 'Voiding is not set up yet. Run database/fixes/2026-11-19_void_payments.sql in phpMyAdmin once.'];
+    if ($r['voided'])                                return [false, 'This payment is already voided.'];
+    if ($r['released'])                              return [false, 'This contribution was already released in a disbursement and cannot be voided.'];
+    return [true, ''];
+}
+
+/** Receipt data for receipt_data.php (record + member + void permission). */
+function fee_receipt(mysqli $conn, $type, $id)
+{
+    $r = payment_record($conn, $type, $id);
+    if (!$r) {
+        return null;
+    }
+    $r = payment_add_members($conn, [$r])[0];
+    [$r['can_void'], $r['void_block']] = payment_can_void($conn, $r);
+    return $r;
+}
+
+/**
+ * Every payment of every type (newest first) for the Payment Records page.
+ * $type: '' or a FEE_TYPES key. $status: '' | 'active' | 'voided'.
+ */
+function payment_records(mysqli $conn, $type = '', $status = '')
+{
+    $all = [];
+    foreach (FEE_TYPES as $t => $cfg) {
+        if ($type !== '' && $type !== $t) continue;
+        $sql = $t === 'mortuary'
+            ? "SELECT f.*, d.deceased_name FROM payments f LEFT JOIN deceased_benefit_applications d ON d.id = f.deceased_benefit_id"
+            : "SELECT f.* FROM `{$cfg['table']}` f";
+        foreach ($conn->query($sql)->fetch_all(MYSQLI_ASSOC) as $row) {
+            $rec = payment_normalize($t, $row);
+            if ($status === 'voided' && !$rec['voided']) continue;
+            if ($status === 'active' && $rec['voided']) continue;
+            $all[] = $rec;
+        }
+    }
+    usort($all, fn($a, $b) => strcmp((string) $b['date_raw'], (string) $a['date_raw']) ?: $b['id'] <=> $a['id']);
+    return payment_add_members($conn, $all);
+}
+
+/**
+ * Void a payment. Returns [ok, message]. Never deletes anything.
+ */
+function payment_void(mysqli $conn, $type, $id, $reason)
+{
+    $r = payment_record($conn, $type, $id);
+    if (!$r) {
+        return [false, 'Payment not found.'];
+    }
+    [$ok, $why] = payment_can_void($conn, $r);
+    if (!$ok) {
+        return [false, $why];
+    }
+    $cfg = FEE_TYPES[$type];
+    $by  = fee_recorder();
+    $stmt = $conn->prepare("UPDATE `{$cfg['table']}`
+        SET `{$cfg['status']}` = 'voided', voided_at = NOW(), voided_by = ?, void_reason = ?
+        WHERE id = ? AND (`{$cfg['status']}` IS NULL OR `{$cfg['status']}` <> 'voided')"
+        . ($type === 'mortuary' ? " AND (payment_released IS NULL OR payment_released = 0)" : ""));
+    $stmt->bind_param("ssi", $by, $reason, $id);
+    $stmt->execute();
+    if ($stmt->affected_rows !== 1) {
+        return [false, 'This payment was changed by someone else. Refresh the page.'];
+    }
+    return [true, 'Payment voided.'];
 }

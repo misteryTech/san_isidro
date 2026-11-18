@@ -12,6 +12,7 @@ $chapterPaymentStmt = $conn->prepare("
     FROM payments p
     LEFT JOIN user_table u
         ON p.osca_id COLLATE utf8mb4_unicode_ci = u.osca_id COLLATE utf8mb4_unicode_ci
+    WHERE (p.payment_status IS NULL OR p.payment_status <> 'voided')
     GROUP BY u.chapter
     ORDER BY total_paid DESC
 ");

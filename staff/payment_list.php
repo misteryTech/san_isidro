@@ -30,7 +30,7 @@ LEFT JOIN deceased_benefit_applications dba
 -- join payments per user
 LEFT JOIN (
     SELECT osca_id COLLATE utf8mb4_unicode_ci AS osca_id, deceased_benefit_id, COUNT(*) AS payment_count
-    FROM payments
+    FROM payments WHERE (payment_status IS NULL OR payment_status <> 'voided')
     GROUP BY osca_id, deceased_benefit_id
 ) p
     ON p.osca_id = u.osca_id COLLATE utf8mb4_unicode_ci

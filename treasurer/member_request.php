@@ -36,7 +36,7 @@ $result = paginate($result);
 $membershipFeeCheckStmt = $conn->prepare("
     SELECT 1
     FROM membership_fees
-    WHERE osca_id = ?
+    WHERE osca_id = ? AND (status IS NULL OR status <> 'voided')
     LIMIT 1
 ");
 

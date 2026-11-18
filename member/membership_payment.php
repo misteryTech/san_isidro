@@ -16,7 +16,7 @@ if (!$osca_id) {
 
 // Function to fetch records
 function fetchRecords($conn, $table, $osca_id) {
-    $sql = "SELECT * FROM $table WHERE osca_id = ?";
+    $sql = "SELECT * FROM $table WHERE osca_id = ? AND (status IS NULL OR status <> 'voided')";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $osca_id);
     $stmt->execute();

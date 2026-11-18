@@ -40,7 +40,7 @@ $paymentStmt = $conn->prepare("
         COUNT(*) AS total_payments,
         COALESCE(SUM(amount), 0) AS total_amount
     FROM payments
-    WHERE osca_id = ?
+    WHERE osca_id = ? AND (payment_status IS NULL OR payment_status <> 'voided')
 ");
 $paymentStmt->bind_param("s", $osca_id);
 $paymentStmt->execute();

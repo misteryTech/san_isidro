@@ -16,11 +16,11 @@ if (!$osca_id) {
 // Function to check if a record exists
 function isPaid($conn, $table, $osca_id, $yearColumn = null, $year = null) {
     if ($yearColumn && $year) {
-        $sql = "SELECT 1 FROM $table WHERE osca_id = ? AND YEAR($yearColumn) = ? LIMIT 1";
+        $sql = "SELECT 1 FROM $table WHERE osca_id = ? AND YEAR($yearColumn) = ? AND (status IS NULL OR status <> 'voided') LIMIT 1";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("ss", $osca_id, $year);
     } else {
-        $sql = "SELECT 1 FROM $table WHERE osca_id = ? LIMIT 1";
+        $sql = "SELECT 1 FROM $table WHERE osca_id = ? AND (status IS NULL OR status <> 'voided') LIMIT 1";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $osca_id);
     }
