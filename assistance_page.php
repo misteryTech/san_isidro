@@ -36,7 +36,20 @@ include('templates/header.php');
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 24px 0;
   }
+  /* Without this the centered container grows to its widest line and runs
+     off narrow screens (phones). */
+  .application-section > .container { width: 100%; }
+  .logo span {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+  }
+  .logo img { width: 56px; height: 56px; object-fit: contain; }
+  .logo span { white-space: nowrap; }
+  .required::after { content: " *"; color: #dc3545; }
 
   .card {
     background-color: rgba(255, 255, 255, 0.95);
@@ -61,11 +74,6 @@ include('templates/header.php');
     font-weight: 500;
   }
 
-  .btn-primary {
-    padding: 10px 20px;
-    font-size: 1rem;
-    font-weight: 500;
-  }
 </style>
 
 <div class="bg-logo-wrapper"></div>
@@ -76,8 +84,15 @@ include('templates/header.php');
       <div class="row justify-content-center">
         <div class="col-lg-8 col-md-10 mx-auto">
 
+          <div class="d-flex justify-content-center pb-3">
+            <a href="login.php" class="logo d-flex align-items-center gap-2 w-auto text-decoration-none">
+              <img src="assets/img/san_isidro.png" alt="">
+              <span>Barangay San Isidro</span>
+            </a>
+          </div>
+
           <div class="card shadow-sm">
-            <div class="card-body">
+            <div class="card-body p-3 p-md-4">
 
               <!-- Title -->
               <h5 class="card-title text-center">
@@ -94,25 +109,25 @@ include('templates/header.php');
                 <h6 class="mt-3 text-center">Deceased Member Information</h6>
 
                 <div class="col-md-6">
-                  <label class="form-label">OSCA ID Number</label>
+                  <label class="form-label required">OSCA ID Number</label>
                   <input type="text" name="osca_id" class="form-control" required>
                   <div class="invalid-feedback">Please enter OSCA ID.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Full Name</label>
+                  <label class="form-label required">Full Name</label>
                   <input type="text" name="deceased_name" class="form-control" required>
                   <div class="invalid-feedback">Please enter full name.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Date of Birth</label>
+                  <label class="form-label required">Date of Birth</label>
                   <input type="date" name="dob" class="form-control" required>
                   <div class="invalid-feedback">Please enter date of birth.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Date of Death</label>
+                  <label class="form-label required">Date of Death</label>
                   <input type="date" name="date_of_death" class="form-control" required>
                   <div class="invalid-feedback">Please enter date of death.</div>
                 </div>
@@ -121,13 +136,13 @@ include('templates/header.php');
                 <h6 class="mt-4 text-center">Claimant Information</h6>
 
                 <div class="col-md-6">
-                  <label class="form-label">Claimant Full Name</label>
+                  <label class="form-label required">Claimant Full Name</label>
                   <input type="text" name="claimant_name" class="form-control" required>
                   <div class="invalid-feedback">Please enter claimant name.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Relationship to Deceased</label>
+                  <label class="form-label required">Relationship to Deceased</label>
                   <select name="relationship" class="form-select" required>
                     <option value="">Select</option>
                     <option>Spouse</option>
@@ -139,13 +154,13 @@ include('templates/header.php');
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Contact Number</label>
+                  <label class="form-label required">Contact Number</label>
                   <input type="text" name="contact" class="form-control" required>
                   <div class="invalid-feedback">Please enter contact number.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label">Address</label>
+                  <label class="form-label required">Address</label>
                   <input type="text" name="address" class="form-control" required>
                   <div class="invalid-feedback">Please enter address.</div>
                 </div>
@@ -190,12 +205,15 @@ include('templates/header.php');
                 </div>
 
                 <!-- Submit -->
-                <div class="col-12 text-center mt-3">
-                  <button type="submit" class="btn btn-primary btn-lg">
-                    Submit Application
-                  </button>
-
-                  <a href="login.php" class="btn btn-danger btn-lg">Back to Login</a>
+                <div class="col-12 mt-3">
+                  <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                      <i class="bi bi-send"></i> Submit Application
+                    </button>
+                    <a href="login.php" class="btn btn-outline-secondary btn-lg px-4">
+                      <i class="bi bi-arrow-left"></i> Back to Login
+                    </a>
+                  </div>
                 </div>
 
               </form>
