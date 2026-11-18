@@ -39,6 +39,9 @@
         <li class="nav-item dropdown pe-3">
 
           <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+            <?php require_once __DIR__ . '/../includes/avatar.php'; ?>
+            <img src="<?= e(avatar_url($_SESSION['user_id'] ?? 0)) ?>" alt="Profile" data-avatar-self
+                 class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
             <span class="d-none d-md-block dropdown-toggle ps-2"><?= e($fullname) ?></span>
           </a><!-- End Profile Iamge Icon -->
 

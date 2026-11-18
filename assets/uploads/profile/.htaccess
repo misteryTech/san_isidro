@@ -1,0 +1,2 @@
+# Profile photos are served only through /avatar.php (login required)
+Require all denied

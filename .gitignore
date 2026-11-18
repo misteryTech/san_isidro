@@ -7,3 +7,6 @@ assets/uploads/*
 !assets/uploads/.htaccess
 assets/js/transaction/uploads/*
 !assets/js/transaction/uploads/.htaccess
+!assets/uploads/profile/
+assets/uploads/profile/*
+!assets/uploads/profile/.htaccess

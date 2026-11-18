@@ -34,6 +34,9 @@ $conn->close();
 
             <div class="card">
                 <div class="card-body">
+                    <?php require_once __DIR__ . '/../includes/avatar.php'; ?>
+                    <img src="<?= e(avatar_url($user['id'])) ?>" alt="Profile photo"
+                         class="rounded-circle border mt-3" style="width:100px;height:100px;object-fit:cover;">
 
                     <h5 class="card-title">
                         <?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?>

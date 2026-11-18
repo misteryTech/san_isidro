@@ -99,6 +99,7 @@ ob_start(); // Capture page content
 
       <div class="card">
         <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+          <?php include __DIR__ . '/../templates/profile_photo_card.php'; ?>
           <h1><?= htmlspecialchars($osca_id); ?></h1>
           <h2><?= htmlspecialchars($member_firstname . ' ' . $member_lastname); ?></h2>
           <h3><?= htmlspecialchars($member_account) ?> Member</h3>
