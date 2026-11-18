@@ -72,6 +72,51 @@ function require_role_page(...$roles)
         header('Location: ../' . $role . '/dashboard.php');
         exit;
     }
+    page_access_ok(true);
+}
+
+/**
+ * Guard for pages a role owns but that can also be opened by a user the
+ * president granted an extra permission (e.g. staff covering the treasurer's
+ * payments). Example: require_access_page('treasurer', 'payments');
+ */
+function require_access_page($role, $permission)
+{
+    $current = current_role();
+    if ($current === $role) {
+        page_access_ok(true);
+        return;
+    }
+    require_once __DIR__ . '/permissions.php';
+    if ($current !== null && user_has_permission($permission)) {
+        page_access_ok(true);
+        return;
+    }
+    require_role_page($role); // redirects with the normal rules
+}
+
+/** Same as require_access_page(), for AJAX / form handlers (JSON 401/403). */
+function require_access_api($role, $permission)
+{
+    $current = current_role();
+    if ($current === $role) {
+        return;
+    }
+    require_once __DIR__ . '/permissions.php';
+    if ($current !== null && user_has_permission($permission)) {
+        return;
+    }
+    require_role_api($role);
+}
+
+/** Remembers that this request's page check already passed (used by layout.php). */
+function page_access_ok($set = null)
+{
+    static $ok = false;
+    if ($set !== null) {
+        $ok = (bool) $set;
+    }
+    return $ok;
 }
 
 /**

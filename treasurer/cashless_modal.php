@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/../includes/auth.php'; require_role_page('treasurer'); ?>
+<?php require_once __DIR__ . '/../includes/auth.php'; require_access_page('treasurer', 'payments'); // treasurer, or staff granted payment access ?>
 <div class="modal fade" id="cashlessPaymentModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <form id="cashlessPaymentForm">

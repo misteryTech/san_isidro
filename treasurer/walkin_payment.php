@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
-require_role_page('treasurer');
+require_access_page('treasurer', 'payments'); // treasurer, or staff granted payment access
 ob_start();
 require_once __DIR__ . '/../database/connection.php';
 

@@ -2,7 +2,11 @@
 // Auth runs before any output. The folder a page lives in (member/, staff/,
 // treasurer/, president/) is the only role allowed to view it.
 require_once __DIR__ . '/../includes/auth.php';
-require_role_page(basename(dirname($_SERVER['SCRIPT_FILENAME'])));
+// Pages check access themselves (role, or a permission the president
+// granted); this is a fallback for any page that forgot to.
+if (!page_access_ok()) {
+    require_role_page(basename(dirname($_SERVER['SCRIPT_FILENAME'])));
+}
 
 include __DIR__ . '/header.php';
 require_once __DIR__ . '/../database/connection.php';

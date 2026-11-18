@@ -77,13 +77,28 @@ $menus = [
 ];
 
 $groups = $menus[$position] ?? [];
+
+// Extra menu for staff the president granted payment access (treasurer absent).
+// The 5th value is the folder the pages live in.
+require_once __DIR__ . '/../includes/permissions.php';
+if (user_has_permission('payments')) {
+    $groups[] = ['Treasurer Payments', 'bi bi-cash-coin', [
+        ['walkin_payment', 'Walk-in Payment'],
+        ['membership_payment', 'Membership Payment'],
+        ['payment_request', 'Cashless Payments'],
+    ], ['view_payment_details'], 'treasurer'];
+}
+
+// Links always name their folder, so they work from any page
+// (e.g. staff menu links while a staff member is on a treasurer page).
+$current_folder = basename(dirname($_SERVER['SCRIPT_FILENAME']));
 ?>
 <!-- ======= Sidebar ======= -->
 <aside id="sidebar" class="sidebar">
   <ul class="sidebar-nav" id="sidebar-nav">
 
     <li class="nav-item">
-      <a class="nav-link <?= $current_page === 'dashboard' ? '' : 'collapsed' ?>" href="dashboard">
+      <a class="nav-link <?= ($current_page === 'dashboard' && $current_folder === $position) ? '' : 'collapsed' ?>" href="../<?= e($position) ?>/dashboard">
         <i class="bi bi-house"></i>
         <span>Dashboard</span>
       </a>
@@ -92,8 +107,9 @@ $groups = $menus[$position] ?? [];
     <?php foreach ($groups as $g => $group):
         [$label, $icon, $items] = $group;
         $related = $group[3] ?? [];
+        $folder  = $group[4] ?? $position;
         $pages   = array_merge(array_column($items, 0), $related);
-        $open    = in_array($current_page, $pages, true);
+        $open    = $current_folder === $folder && in_array($current_page, $pages, true);
         $navId   = 'nav-group-' . $g;
     ?>
     <li class="nav-item">
@@ -107,7 +123,7 @@ $groups = $menus[$position] ?? [];
       <ul id="<?= $navId ?>" class="nav-content collapse <?= $open ? 'show' : '' ?>" data-bs-parent="#sidebar-nav">
         <?php foreach ($items as [$page, $text]): ?>
         <li>
-          <a href="<?= $page ?>" class="<?= $current_page === $page ? 'active' : '' ?>">
+          <a href="../<?= e($folder) ?>/<?= $page ?>" class="<?= ($current_folder === $folder && $current_page === $page) ? 'active' : '' ?>">
             <i class="bi bi-circle"></i>
             <span><?= e($text) ?></span>
           </a>

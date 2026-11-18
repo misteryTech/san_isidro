@@ -14,6 +14,11 @@ $result = $stmt->get_result();
 // Server-side search + paging (only this page's rows are rendered)
 require_once __DIR__ . '/../includes/paginate.php';
 $result = paginate($result);
+
+// Staff the president has given the treasurer's payment pages (treasurer absent)
+require_once __DIR__ . '/../includes/permissions.php';
+$permReady     = permissions_table_exists();
+$paymentGrants = permission_grants('payments');
 ?>
 
 <section class="section">
@@ -37,6 +42,9 @@ $result = paginate($result);
           </div>
 
           <!-- TABLE -->
+          <?php if (!$permReady): ?>
+            <div class="alert alert-warning small">Payment Access is not set up yet. Run database/fixes/2026-11-19_user_permissions.sql in phpMyAdmin once.</div>
+          <?php endif; ?>
           <?php table_search($result); ?>
           <table class="table">
             <thead>
@@ -46,6 +54,7 @@ $result = paginate($result);
                 <th>Position</th>
                 <th>Date Applied</th>
                 <th>Status</th>
+                <th title="Lets a staff member use the treasurer's payment pages while the treasurer is absent">Payment Access</th>
               </tr>
             </thead>
 
@@ -58,12 +67,27 @@ $result = paginate($result);
                     <td><?= htmlspecialchars($row['position']) ?></td>
                     <td><?= htmlspecialchars($row['date_registration'] ?? '') ?></td>
                     <td><?= htmlspecialchars($row['status'] ?? '') ?></td>
+                    <td>
+                      <?php if (strtolower(trim($row['position'])) === 'staff'): $grant = $paymentGrants[(int) $row['id']] ?? null; ?>
+                        <div class="form-check form-switch mb-0">
+                          <input class="form-check-input perm-toggle" type="checkbox" role="switch"
+                                 data-user="<?= (int) $row['id'] ?>" data-name="<?= e(trim($row['first_name'] . ' ' . $row['last_name'])) ?>"
+                                 <?= $grant ? 'checked' : '' ?> <?= $permReady ? '' : 'disabled' ?>>
+                          <label class="form-check-label small"><?= $grant ? 'On' : 'Off' ?></label>
+                        </div>
+                        <?php if ($grant): ?>
+                          <div class="small text-muted">since <?= e(date('M d, g:i A', strtotime($grant['granted_at']))) ?><?= $grant['granted_by_name'] ? ' by ' . e($grant['granted_by_name']) : '' ?></div>
+                        <?php endif; ?>
+                      <?php else: ?>
+                        <span class="text-muted small">—</span>
+                      <?php endif; ?>
+                    </td>
                   </tr>
                 <?php endwhile; ?>
               <?php else: ?>
                 <tr>
-                  <td colspan="4" class="text-center text-muted py-4">
-                    No Staff Member Member Found.
+                  <td colspan="6" class="text-center text-muted py-4">
+                    No Staff Member Found.
                   </td>
                 </tr>
               <?php endif; ?>
@@ -251,3 +275,35 @@ include __DIR__ . '/../templates/layout.php';
 
 <script src="transaction/js/staff_registration.js"></script>
 <script src="../assets/js/input_rules.js"></script>
+<script>
+// Payment Access switch: give / remove the treasurer's payment pages for a staff member
+document.addEventListener('change', async (event) => {
+  const sw = event.target.closest('.perm-toggle');
+  if (!sw) return;
+  const on = sw.checked, label = sw.parentElement.querySelector('.form-check-label');
+  const name = sw.dataset.name.replace(/[<>&"]/g, '');
+  const ask = await Swal.fire({
+    icon: 'question',
+    title: on ? 'Give payment access?' : 'Remove payment access?',
+    html: on ? '<b>' + name + '</b> will be able to take walk-in payments, record membership fees and confirm cashless payments while the treasurer is absent.'
+             : '<b>' + name + '</b> will no longer see the treasurer's payment pages.',
+    showCancelButton: true, confirmButtonText: on ? 'Give access' : 'Remove access', confirmButtonColor: on ? '#198754' : '#dc3545',
+  });
+  if (!ask.isConfirmed) { sw.checked = !on; return; }
+  sw.disabled = true;
+  try {
+    const res = await fetch('transaction/php/toggle_permission.php', {
+      method: 'POST', body: new URLSearchParams({ user_id: sw.dataset.user, permission: 'payments', enabled: on ? '1' : '0' }),
+    });
+    const data = await res.json();
+    if (data.status !== 'success') throw new Error(data.message);
+    label.textContent = data.enabled ? 'On' : 'Off';
+    Swal.fire({ icon: 'success', title: data.message, timer: 1800, showConfirmButton: false }).then(() => location.reload());
+  } catch (e) {
+    sw.checked = !on;
+    Swal.fire('Not changed', e.message || 'Network error. Please try again.', 'error');
+  } finally {
+    sw.disabled = false;
+  }
+});
+</script>

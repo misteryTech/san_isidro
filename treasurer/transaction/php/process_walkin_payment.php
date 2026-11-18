@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../includes/auth.php';
-require_role_api('treasurer');
+require_access_api('treasurer', 'payments'); // treasurer, or staff granted payment access
 require_once __DIR__ . "/../../../database/connection.php";
 
 header("Content-Type: application/json");
@@ -21,7 +21,8 @@ $reference_no     = 'WI-' . time() . '-' . rand(1000, 9999);
 $transaction_type = 'walkin';
 $remarks          = 'Walk-in payment';
 $payment_status   = 'completed';
-$transact_by      = $_SESSION['id'] ?? 'System';
+// Who took the payment (treasurer, or staff covering for them). $_SESSION['id'] never existed, so this was always 'System'.
+$transact_by      = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) . ' (' . ucfirst($_SESSION['position'] ?? '') . ')';
 
 if (!$user_id || !$deceased_benefit_id || !$amount || !$payment_method) {
     echo json_encode([

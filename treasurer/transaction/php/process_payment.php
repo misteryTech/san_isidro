@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../includes/auth.php';
-require_role_api('treasurer');
+require_access_api('treasurer', 'payments'); // treasurer, or staff granted payment access
 require_once __DIR__ . '/../../../database/connection.php';
 
 function back($status)
