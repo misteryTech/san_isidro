@@ -17,6 +17,8 @@ const FIELD_RULES = [
                  'msg' => "%s may only contain letters, numbers, spaces and . , - ' # / ( )"],
     'mobile' => ['re' => "/^\\d{11}$/", 'max' => 11,
                  'msg' => "%s must be exactly 11 digits (e.g. 09171234567)."],
+    'email'  => ['re' => null, 'max' => 100,           // checked with FILTER_VALIDATE_EMAIL
+                 'msg' => "%s must be a valid email address (e.g. name@example.com)."],
 ];
 
 /**
@@ -36,7 +38,10 @@ function validate_fields(array $data, array $rules)
         if (mb_strlen($value) > $r['max']) {
             return "$label is too long (maximum {$r['max']} characters).";
         }
-        if (!preg_match($r['re'], $value)) {
+        $valid = $r['re'] === null
+            ? filter_var($value, FILTER_VALIDATE_EMAIL) !== false
+            : preg_match($r['re'], $value) === 1;
+        if (!$valid) {
             return sprintf($r['msg'], $label);
         }
     }

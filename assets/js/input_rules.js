@@ -59,11 +59,13 @@
     const fb = feedbackFor(input);
     if (value === "") {
       input.setCustomValidity(""); // "required" (if set) handles empty fields
+      input.classList.remove("is-invalid");
       fb.textContent = fb.dataset.original || "This field is required.";
       return;
     }
     const ok = rule.re.test(value) && value.length <= rule.max;
     input.setCustomValidity(ok ? "" : rule.msg);
+    input.classList.toggle("is-invalid", !ok); // red border + message, even on novalidate forms
     if (!ok) fb.textContent = rule.msg;
   }
 
@@ -97,7 +99,19 @@
     document.querySelectorAll("input[data-rule]").forEach(setup);
     // re-check right before submit (covers autofill / pasted values)
     document.querySelectorAll("form").forEach((form) => {
-      form.addEventListener("submit", () => form.querySelectorAll("input[data-rule]").forEach(check), true);
+      // Capture phase: runs before the page's own submit handler, so a field
+      // that breaks its rule stops the submit even on forms marked novalidate
+      // (e.g. Edit Profile). Other checks are left to the page and the server.
+      form.addEventListener("submit", (e) => {
+        const fields = [...form.querySelectorAll("input[data-rule]")];
+        fields.forEach(check);
+        const bad = fields.find((i) => i.validity.customError);
+        if (bad) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          bad.focus();
+        }
+      }, true);
       // after a successful registration the form is reset: clear old errors
       form.addEventListener("reset", () => setTimeout(() => form.querySelectorAll("input[data-rule]").forEach(check)));
     });

@@ -30,6 +30,21 @@ if (empty($osca_id) || empty($first_name) || empty($last_name) || empty($mobilen
     exit;
 }
 
+// No special characters; mobile number exactly 11 digits (same rules as registration)
+require_once __DIR__ . '/../../../includes/validate.php';
+$ruleError = validate_fields($_POST, [
+    'first_name'      => ['name',   'First name',      true],
+    'last_name'       => ['name',   'Last name',       true],
+    'civil_status'    => ['name',   'Civil status',    false],
+    'place_birth'     => ['text',   'Place of birth',  false],
+    'pension_details' => ['text',   'Pension details', false],
+    'mobileno'        => ['mobile', 'Mobile number',   true],
+]);
+if ($ruleError) {
+    echo json_encode(['status' => 'error', 'message' => $ruleError]);
+    exit;
+}
+
 // Prepare update statement
 $stmt = $conn->prepare("UPDATE user_table
     SET chapter=?, first_name=?, last_name=?, birth_date=?, place_birth=?,

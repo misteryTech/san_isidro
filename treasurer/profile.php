@@ -229,13 +229,13 @@ ob_start(); // Capture page content
                             <div class="row">
                                 <div class="col-md-6">
                                     <label for="firstName" class="form-label">First Name</label>
-                                    <input type="text" name="first_name" value="<?= e($member_firstname) ?>" class="form-control" id="firstName" required>
+                                    <input type="text" name="first_name" data-rule="name" value="<?= e($member_firstname) ?>" class="form-control" id="firstName" required>
                                     <div class="invalid-feedback">Please enter your first name!</div>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label for="lastName" class="form-label">Last Name</label>
-                                    <input type="text" name="last_name" value="<?= e($member_lastname) ?>" class="form-control" id="lastName" required>
+                                    <input type="text" name="last_name" data-rule="name" value="<?= e($member_lastname) ?>" class="form-control" id="lastName" required>
                                     <div class="invalid-feedback">Please enter your last name!</div>
                                 </div>
 
@@ -250,14 +250,14 @@ ob_start(); // Capture page content
 
                                 <div class="col-md-6">
                                     <label for="placeBirth" class="form-label">Place of Birth</label>
-                                    <input type="text" name="place_birth" value="<?= e($member_address) ?>" class="form-control" id="placeBirth" required>
+                                    <input type="text" name="place_birth" data-rule="text" value="<?= e($member_address) ?>" class="form-control" id="placeBirth" required>
                                     <div class="invalid-feedback">Please enter your place of birth!</div>
                                  </div>
                             </div>
 
                             <div class="col-md-4">
                                 <label for="civilStatus" class="form-label">Civil Status</label>
-                                <input type="text" name="civil_status" value="<?= e($member_civil_status) ?>" class="form-control" id="civilStatus" required>
+                                <input type="text" name="civil_status" data-rule="name" value="<?= e($member_civil_status) ?>" class="form-control" id="civilStatus" required>
                                 <div class="invalid-feedback">Please enter your civil status!</div>
                             </div>
 
@@ -277,7 +277,7 @@ ob_start(); // Capture page content
 
                                 <div class="col-md-6">
                                     <label for="pensionDetails" class="form-label">Pension Details</label>
-                                    <input type="text" value="<?= e($member_pensioner_details) ?>" name="pension_details" class="form-control" id="pensionDetails">
+                                    <input type="text" value="<?= e($member_pensioner_details) ?>" name="pension_details" data-rule="text" class="form-control" id="pensionDetails">
                                 </div>
 
 
@@ -285,7 +285,7 @@ ob_start(); // Capture page content
 
                             <div class="col-md-6">
                                 <label for="mobileno" class="form-label">Mobile No.</label>
-                                <input type="mobileno" name="mobileno" value="<?= e($member_mobileno) ?>" class="form-control" id="mobileno" required>
+                                <input type="text" name="mobileno" data-rule="mobile" value="<?= e($member_mobileno) ?>" class="form-control" id="mobileno" required>
                                 <div class="invalid-feedback">Please enter a valid mobileno address!</div>
                             </div>
 
@@ -349,3 +349,4 @@ include __DIR__ . '/../templates/layout.php';
 ?>
 
   <script src="transaction/js/updateProfile.js"></script>
+<script src="../assets/js/input_rules.js"></script>

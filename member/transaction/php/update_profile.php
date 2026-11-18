@@ -35,6 +35,25 @@ if (empty($osca_id) || empty($first_name) || empty($last_name)) {
     exit;
 }
 
+// No special characters; mobile number exactly 11 digits (same rules as registration)
+require_once __DIR__ . '/../../../includes/validate.php';
+$ruleError = validate_fields($_POST, [
+    'first_name'      => ['name',   'First name',      true],
+    'last_name'       => ['name',   'Last name',       true],
+    'civil_status'    => ['name',   'Civil status',    false],
+    'place_birth'     => ['text',   'Place of birth',  false],
+    'pension_details' => ['text',   'Pension details', false],
+    'cp_fullname'     => ['name',   'Contact person name',         false],
+    'cp_relationship' => ['name',   'Relationship',                false],
+    'cp_contact'      => ['mobile', 'Contact person mobile number', false],
+    'cp_email'        => ['email',  'Contact person email',         false],
+    'cp_occupation'   => ['text',   'Occupation',                  false],
+]);
+if ($ruleError) {
+    echo json_encode(['status' => 'error', 'message' => $ruleError]);
+    exit;
+}
+
 // -----------------------------------------------
 // CHECK if osca_id exists in membership_table
 // -----------------------------------------------

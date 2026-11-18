@@ -247,12 +247,12 @@ ob_start(); // Capture page content
                           <div class="row mt-2">
                               <div class="col-md-6">
                                   <label for="firstName" class="form-label">First Name</label>
-                                  <input type="text" name="first_name" value="<?= htmlspecialchars($member_firstname) ?>" class="form-control" id="firstName" required>
+                                  <input type="text" name="first_name" data-rule="name" value="<?= htmlspecialchars($member_firstname) ?>" class="form-control" id="firstName" required>
                                   <div class="invalid-feedback">Please enter your first name!</div>
                               </div>
                               <div class="col-md-6">
                                   <label for="lastName" class="form-label">Last Name</label>
-                                  <input type="text" name="last_name" value="<?= htmlspecialchars($member_lastname) ?>" class="form-control" id="lastName" required>
+                                  <input type="text" name="last_name" data-rule="name" value="<?= htmlspecialchars($member_lastname) ?>" class="form-control" id="lastName" required>
                                   <div class="invalid-feedback">Please enter your last name!</div>
                               </div>
                           </div>
@@ -265,20 +265,20 @@ ob_start(); // Capture page content
                               </div>
                               <div class="col-md-6">
                                   <label for="placeBirth" class="form-label">Place of Birth</label>
-                                  <input type="text" name="place_birth" value="<?= htmlspecialchars($member_address) ?>" class="form-control" id="placeBirth" required>
+                                  <input type="text" name="place_birth" data-rule="text" value="<?= htmlspecialchars($member_address) ?>" class="form-control" id="placeBirth" required>
                                   <div class="invalid-feedback">Please enter your place of birth!</div>
                               </div>
                           </div>
 
                           <div class="col-md-6 mt-2">
                               <label for="civilStatus" class="form-label">Civil Status</label>
-                              <input type="text" name="civil_status" value="<?= htmlspecialchars($member_civil_status) ?>" class="form-control" id="civilStatus" required>
+                              <input type="text" name="civil_status" data-rule="name" value="<?= htmlspecialchars($member_civil_status) ?>" class="form-control" id="civilStatus" required>
                               <div class="invalid-feedback">Please enter your civil status!</div>
                           </div>
 
                                <div class="col-md-6 mt-2">
                               <label for="mobileNo" class="form-label">Mobile Number</label>
-                              <input type="text" name="mobileno" value="<?= htmlspecialchars($member_mobileno) ?>" class="form-control" id="mobileno" required>
+                              <input type="text" name="mobileno" data-rule="mobile" value="<?= htmlspecialchars($member_mobileno) ?>" class="form-control" id="mobileno" required>
                               <div class="invalid-feedback">Please enter your mobile number!</div>
                           </div>
 
@@ -295,7 +295,7 @@ ob_start(); // Capture page content
                               </div>
                               <div class="col-md-6">
                                   <label for="pensionDetails" class="form-label">Pension Details</label>
-                                  <input type="text" name="pension_details" value="<?= htmlspecialchars($member_pensioner_details) ?>" class="form-control" id="pensionDetails">
+                                  <input type="text" name="pension_details" data-rule="text" value="<?= htmlspecialchars($member_pensioner_details) ?>" class="form-control" id="pensionDetails">
                               </div>
                           </div>
 
@@ -306,17 +306,17 @@ ob_start(); // Capture page content
                           <div class="row mt-2">
                               <div class="col-md-6">
                                   <label for="cpFullname" class="form-label">Full Name</label>
-                                  <input type="text" name="cp_fullname" value="<?= htmlspecialchars($cp_firstname . ' ' . $cp_lastname) ?>" class="form-control" id="cpFullname">
+                                  <input type="text" name="cp_fullname" data-rule="name" value="<?= htmlspecialchars($cp_firstname . ' ' . $cp_lastname) ?>" class="form-control" id="cpFullname">
                               </div>
                               <div class="col-md-6">
                                   <label for="cpRelationship" class="form-label">Relationship</label>
-                                  <input type="text" name="cp_relationship" value="<?= htmlspecialchars($cp_relationship) ?>" class="form-control" id="cpRelationship">
+                                  <input type="text" name="cp_relationship" data-rule="name" value="<?= htmlspecialchars($cp_relationship) ?>" class="form-control" id="cpRelationship">
                               </div>
                           </div>
                           <div class="row mt-2">
                               <div class="col-md-6">
                                   <label for="cpContact" class="form-label">Contact</label>
-                                  <input type="text" name="cp_contact" value="<?= htmlspecialchars($cp_contact) ?>" class="form-control" id="cpContact">
+                                  <input type="text" name="cp_contact" data-rule="mobile" value="<?= htmlspecialchars($cp_contact) ?>" class="form-control" id="cpContact">
                               </div>
                               <div class="col-md-6">
                                   <label for="cpEmail" class="form-label">Email</label>
@@ -325,7 +325,7 @@ ob_start(); // Capture page content
                           </div>
                           <div class="col-md-6 mt-2">
                               <label for="cpOccupation" class="form-label">Occupation</label>
-                              <input type="text" name="cp_occupation" value="<?= htmlspecialchars($cp_occupation) ?>" class="form-control" id="cpOccupation">
+                              <input type="text" name="cp_occupation" data-rule="text" value="<?= htmlspecialchars($cp_occupation) ?>" class="form-control" id="cpOccupation">
                           </div>
                           <?php endif; ?>
                             <input type="hidden" name="member_account" value="<?= htmlspecialchars($member_account) ?>">
@@ -388,3 +388,4 @@ include __DIR__ . '/../templates/layout.php';
 ?>
 
   <script src="transaction/js/updateProfile.js"></script>
+<script src="../assets/js/input_rules.js"></script>
