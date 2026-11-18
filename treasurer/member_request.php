@@ -28,6 +28,9 @@ $membershipStmt = $conn->prepare("
 
 $membershipStmt->execute();
 $result = $membershipStmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 
 
 $membershipFeeCheckStmt = $conn->prepare("
@@ -48,7 +51,8 @@ $membershipFeeCheckStmt = $conn->prepare("
                 <div class="card-body">
                     <h5 class="card-title">Member Request to Regular</h5>
 
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -110,6 +114,7 @@ $membershipFeeCheckStmt = $conn->prepare("
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'requests'); ?>
 
                 </div>
             </div>

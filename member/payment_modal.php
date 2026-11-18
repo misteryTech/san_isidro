@@ -12,8 +12,7 @@
         <div class="modal-body">
         <div class="responseBox mt-2"></div>
 
-          <input type="text" name="application_id" value="<?= $row['id']; ?>">
-          <input type="text" name="user_id" value="<?= e($row['user_id']) ?>">
+          <input type="hidden" name="application_id" value="<?= $row['id']; ?>">
 
           <div class="mb-3">
             <label for="screenshot<?= $counter; ?>" class="form-label">Upload Screenshot</label>

@@ -22,6 +22,9 @@ if ($result = $conn->query($query)) {
     while ($row = $result->fetch_assoc()) {
         $users[] = $row;
     }
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$users = paginate($users);
     $result->free();
 }
 
@@ -36,7 +39,8 @@ $conn->close();
         <div class="card-body">
           <h5 class="card-title">Members</h5>
 
-          <table class="table datatable">
+          <?php table_search($users); ?>
+          <table class="table">
             <thead>
               <tr>
                 <th>OSCA ID No.</th>
@@ -70,6 +74,7 @@ $conn->close();
               <?php endforeach; ?>
             </tbody>
           </table>
+          <?php table_pagination($users, 'members'); ?>
 
         </div>
       </div>

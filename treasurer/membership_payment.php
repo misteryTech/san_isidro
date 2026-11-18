@@ -118,7 +118,7 @@ $result = $dataStmt->get_result();
 
 
           <div class="table-responsive">
-            <table class="table datatable">
+            <table class="table">
               <thead>
                 <tr>
                   <th>OSCA ID</th>

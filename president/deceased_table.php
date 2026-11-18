@@ -13,6 +13,9 @@ $stmt = $conn->prepare("
 ");
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 
 // PREPARED STATEMENT FOR REGISTRATION CHECK
 $verifyStmt = $conn->prepare("
@@ -33,7 +36,8 @@ $verifyStmt = $conn->prepare("
                         Deceased Regular Member Benefit Applications
                     </h5>
 
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Deceased Name</th>
@@ -48,7 +52,7 @@ $verifyStmt = $conn->prepare("
 
                         <tbody>
                         <?php if ($result->num_rows > 0): ?>
-                            <?php $counter = 0; ?>
+                            <?php $counter = $result->offset; ?>
                             <?php while ($row = $result->fetch_assoc()): ?>
                             <?php
                                 $counter++;
@@ -112,6 +116,7 @@ $verifyStmt = $conn->prepare("
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'requests'); ?>
 
                 </div>
             </div>

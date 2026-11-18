@@ -22,6 +22,9 @@ $stmt = $conn->prepare("
 ");
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 ?>
 
 <div class="section section-dashboard">
@@ -32,7 +35,8 @@ $result = $stmt->get_result();
           <h5 class="card-title">Disbursement List</h5>
 
           <div class="table-responsive">
-            <table class="table datatable">
+            <?php table_search($result); ?>
+            <table class="table">
               <thead>
                 <tr>
                   <th>Batch ID</th>
@@ -81,6 +85,7 @@ $result = $stmt->get_result();
                 <?php endif; ?>
               </tbody>
             </table>
+            <?php table_pagination($result, 'disbursements'); ?>
           </div>
 
         </div>

@@ -41,6 +41,9 @@ while ($row = $result->fetch_assoc()) {
         $monthly_totals[$month_num] += (float)$row['disbursed_amount'];
     }
 }
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$disbursements = paginate($disbursements);
 
 $stmt->close();
 $conn->close();
@@ -84,7 +87,8 @@ $conn->close();
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">Disbursement List (<?= htmlspecialchars(date("F Y", strtotime("$year-$month-01"))) ?>)</h5>
-                    <table class="table datatable">
+                    <?php table_search($disbursements); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -122,6 +126,7 @@ $conn->close();
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($disbursements, 'disbursements'); ?>
                 </div>
             </div>
 

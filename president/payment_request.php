@@ -26,6 +26,9 @@ $sql = "
 $stmt   = $conn->prepare($sql);
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 ?>
 
 <section class="section">
@@ -36,7 +39,8 @@ $result = $stmt->get_result();
                 <div class="card-body">
                     <h5 class="card-title">Payment Release Requests</h5>
 
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Deceased Benefit ID</th>
@@ -51,7 +55,7 @@ $result = $stmt->get_result();
 
                         <tbody>
                         <?php if ($result->num_rows > 0): ?>
-                            <?php $counter = 0; ?>
+                            <?php $counter = $result->offset; ?>
                             <?php while ($row = $result->fetch_assoc()): ?>
                                 <?php
                                     $counter++;
@@ -89,6 +93,7 @@ $result = $stmt->get_result();
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'requests'); ?>
 
                 </div>
             </div>

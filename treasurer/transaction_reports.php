@@ -21,6 +21,9 @@ $userStmt = $conn->prepare("
 
 $userStmt->execute();
 $result = $userStmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 
 $chartStmt = $conn->prepare("
     SELECT
@@ -96,7 +99,8 @@ while ($row = $typeResult->fetch_assoc()) {
           <h5 class="card-title mb-3">Member List</h5>
 
           <div class="table-responsive">
-            <table class="table datatable">
+            <?php table_search($result); ?>
+            <table class="table">
               <thead>
                 <tr>
                   <th>OSCA ID</th>
@@ -122,6 +126,7 @@ while ($row = $typeResult->fetch_assoc()) {
                 <?php endwhile; ?>
               </tbody>
             </table>
+            <?php table_pagination($result, 'records'); ?>
           </div>
 
         </div>

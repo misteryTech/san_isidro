@@ -21,6 +21,9 @@ $stmt = $conn->prepare("
 $stmt->bind_param("ii", $month, $year);
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 
 /**
  * Fetch counts per date for calendar marks
@@ -111,7 +114,8 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
                 <div class="card-body">
                     <h5 class="card-title">List of Deceased Person (<?= htmlspecialchars(date("F Y", strtotime("$year-$month-01"))) ?>)</h5>
 
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -123,7 +127,7 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
 
                         <tbody>
                         <?php if ($result->num_rows > 0): ?>
-                            <?php $counter = 0; ?>
+                            <?php $counter = $result->offset; ?>
                             <?php while ($row = $result->fetch_assoc()): ?>
                                 <?php
                                     $counter++;
@@ -150,6 +154,7 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'records'); ?>
 
                 </div>
             </div>

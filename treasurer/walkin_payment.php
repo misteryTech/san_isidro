@@ -95,7 +95,7 @@ $users = $userStmt->get_result();
                     <h5 class="card-title text-secondary">User List</h5>
 
                     <div class="table-responsive">
-                        <table class="table datatable">
+                        <table class="table">
                             <thead>
                                 <tr>
                                     <th>#</th>

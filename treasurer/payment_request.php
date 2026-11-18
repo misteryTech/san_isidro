@@ -8,7 +8,7 @@ require_once __DIR__ . '/../database/connection.php';
 $stmt = $conn->prepare("
     SELECT p.*, u.first_name, u.last_name, u.osca_id, d.deceased_name
     FROM payments p
-    INNER JOIN user_table u ON u.id = p.user_id
+    INNER JOIN user_table u ON u.osca_id = p.osca_id COLLATE utf8mb4_unicode_ci  -- columns use different collations
     INNER JOIN deceased_benefit_applications d ON d.id = p.deceased_benefit_id
     WHERE p.payment_method = ?
       AND p.payment_status = ?
@@ -27,6 +27,9 @@ $paymentStatus = 'pending';
 $stmt->bind_param("ss", $paymentMethod, $paymentStatus);
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 ?>
 
 <section class="section">
@@ -39,7 +42,8 @@ $result = $stmt->get_result();
 
                     <?php if ($result->num_rows > 0): ?>
                         <div class="table-responsive">
-                            <table class="table datatable">
+                            <?php table_search($result); ?>
+                            <table class="table">
                                 <thead>
                                     <tr>
                                         <th>#</th>
@@ -53,7 +57,7 @@ $result = $stmt->get_result();
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php $i = 1; while ($row = $result->fetch_assoc()): ?>
+                                    <?php $i = $result->offset + 1; while ($row = $result->fetch_assoc()): ?>
                                         <tr>
                                             <td><?= $i++; ?></td>
                                             <td><?= htmlspecialchars($row['first_name'] . ' ' . $row['last_name']); ?></td>
@@ -74,6 +78,7 @@ $result = $stmt->get_result();
                                     <?php endwhile; ?>
                                 </tbody>
                             </table>
+                            <?php table_pagination($result, 'payments'); ?>
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info">

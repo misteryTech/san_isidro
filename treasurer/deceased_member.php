@@ -53,6 +53,9 @@ $listStmt = $conn->prepare("
 $listStmt->bind_param("ii", $month, $year);
 $listStmt->execute();
 $result = $listStmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 ?>
 
 <section class="section dashboard">
@@ -152,7 +155,8 @@ $result = $listStmt->get_result();
           <h5 class="card-title">
             List of Deceased Persons (<?= date("F Y", strtotime("$year-$month-01")); ?>)
           </h5>
-          <table class="table datatable">
+          <?php table_search($result); ?>
+          <table class="table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -184,6 +188,7 @@ $result = $listStmt->get_result();
               <?php endif; ?>
             </tbody>
           </table>
+          <?php table_pagination($result, 'members'); ?>
         </div>
       </div>
     </div>

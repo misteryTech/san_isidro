@@ -45,6 +45,9 @@ ORDER BY total_missed_payments DESC
 ";
 
 $result = mysqli_query($conn, $query);
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 ?>
 
 <section class="section">
@@ -53,7 +56,8 @@ $result = mysqli_query($conn, $query);
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">Payment Details</h5>
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>OSCA ID</th>
@@ -67,8 +71,8 @@ $result = mysqli_query($conn, $query);
                             </tr>
                         </thead>
                         <tbody>
-                        <?php if (mysqli_num_rows($result) > 0): ?>
-                            <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                        <?php if ($result->num_rows > 0): ?>
+                            <?php while ($row = $result->fetch_assoc()): ?>
                                 <tr data-osca-id="<?= htmlspecialchars($row['osca_id']) ?>">
                                     <td><?= htmlspecialchars($row['osca_id']) ?></td>
                                     <td><?= htmlspecialchars($row['user_status']) ?></td>
@@ -95,6 +99,7 @@ $result = mysqli_query($conn, $query);
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'payments'); ?>
                 </div>
             </div>
         </div>

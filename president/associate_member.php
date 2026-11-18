@@ -10,6 +10,9 @@ $stmt = $conn->prepare("
 
 $stmt->execute();
 $result = $stmt->get_result();
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$result = paginate($result);
 
 // PREPARE CHECKER STATEMENT
 ?>
@@ -22,7 +25,8 @@ $result = $stmt->get_result();
                 <div class="card-body">
                     <h5 class="card-title">Associate Members</h5>
 
-                    <table class="table datatable">
+                    <?php table_search($result); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Name</th>
@@ -54,6 +58,7 @@ $result = $stmt->get_result();
                         <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($result, 'members'); ?>
 
                 </div>
             </div>

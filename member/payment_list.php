@@ -39,6 +39,9 @@ $stmt->bind_param("s", $osca_id);
 $stmt->execute();
 $result = $stmt->get_result();
 $payments = $result->fetch_all(MYSQLI_ASSOC);
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$payments = paginate($payments);
 $stmt->close();
 
 /* ==============================
@@ -56,7 +59,8 @@ ob_start();
                 <div class="card-body">
                     <h5 class="card-title">Deceased Payment Records</h5>
 
-                    <table class="table datatable">
+                    <?php table_search($payments); ?>
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>Amount</th>
@@ -66,7 +70,7 @@ ob_start();
                             </tr>
                         </thead>
                         <tbody>
-                            <?php if (!empty($payments)): ?>
+                            <?php if (count($payments) > 0): ?>
                                 <?php foreach ($payments as $payment):
                                     $totalAmount += $payment['amount'];
                                     $date = date('F d, Y', strtotime($payment['payment_date']));
@@ -92,6 +96,7 @@ ob_start();
                             <?php endif; ?>
                         </tbody>
                     </table>
+                    <?php table_pagination($payments, 'payments'); ?>
 
                     <div class="mt-3 text-end">
                         <strong>Total Amount Paid:</strong>

@@ -10,7 +10,8 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-$user_id             = $_SESSION['user_id']; // the logged-in member is the payer
+// payments are linked to members by OSCA ID (the table has no user_id column)
+$osca_id             = $_SESSION['osca_id'] ?? ''; // the logged-in member is the payer
 $deceased_benefit_id = $_POST['application_id'] ?? null;
 $transaction_type    = 'online';
 $amount              = $_POST['amount'] ?? null;
@@ -20,7 +21,7 @@ $remarks             = 'Cashless payment';
 $payment_status      = 'pending';
 $transact_by         = $_SESSION['fullname'] ?? 'System';
 
-if (!$user_id || !$deceased_benefit_id || !$amount || !$reference_no) {
+if (!$osca_id || !$deceased_benefit_id || !$amount || !$reference_no) {
     echo json_encode([
         "status" => "error",
         "message" => "All required fields must be filled."
@@ -46,7 +47,7 @@ try {
 ================================ */
 $stmt = $conn->prepare("
     INSERT INTO payments (
-        user_id,
+        osca_id,
         deceased_benefit_id,
         transaction_type,
         amount,
@@ -60,8 +61,8 @@ $stmt = $conn->prepare("
 ");
 
 $stmt->bind_param(
-    "iisdssssss",
-    $user_id,
+    "sisdssssss",
+    $osca_id,
     $deceased_benefit_id,
     $transaction_type,
     $amount,

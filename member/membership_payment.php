@@ -26,6 +26,9 @@ function fetchRecords($conn, $table, $osca_id) {
 // Fetch all payments
 $membership = fetchRecords($conn, "membership_fees", $osca_id);
 $monthly_dues = fetchRecords($conn, "monthly_dues", $osca_id); // Removed year filter
+// Server-side search + paging (only this page's rows are rendered)
+require_once __DIR__ . '/../includes/paginate.php';
+$monthly_dues = paginate($monthly_dues);
 $regional = fetchRecords($conn, "regional_fees", $osca_id);
 ?>
 
@@ -51,7 +54,8 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                 <div class="card-body">
                     <h5 class="card-title">Monthly Dues</h5>
                     <?php if ($monthly_dues->num_rows > 0): ?>
-                        <table class="table datatable">
+                        <?php table_search($monthly_dues); ?>
+                        <table class="table">
                             <thead>
                                 <tr>
                                     <th>Month</th>
@@ -73,6 +77,7 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                                 <?php endwhile; ?>
                             </tbody>
                         </table>
+                        <?php table_pagination($monthly_dues, 'payments'); ?>
                     <?php else: ?>
                         <p class="text-muted">No monthly dues paid yet.</p>
                     <?php endif; ?>
