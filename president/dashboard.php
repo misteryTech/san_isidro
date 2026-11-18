@@ -135,8 +135,8 @@ foreach ($stats as [$title, $label, $value, $icon]):
 <?= date("F Y", strtotime("$year-$month-01")) ?>
 </h6>
 
-<table class="table table-bordered text-center small mb-0">
-<thead class="table-light">
+<table class="table text-center small mb-0">
+<thead>
 <tr>
 <th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th>
 </tr>

@@ -13,8 +13,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentPaymentId = null;
 
   // ================= OPEN PAYMENT DETAILS MODAL =================
-  document.querySelectorAll(".cashlessViewBtn").forEach((btn) => {
-    btn.addEventListener("click", () => {
+  // Delegated: keeps working after the table is sorted or paged
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('.cashlessViewBtn');
+    if (!btn) return;
       if (!btn.dataset.payment) return;
 
       let data;
@@ -55,7 +57,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       modal.show();
     });
-  });
 
   // ================= OPEN CONFIRMATION MODAL =================
   form.addEventListener("submit", (e) => {

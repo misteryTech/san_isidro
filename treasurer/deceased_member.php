@@ -152,8 +152,8 @@ $result = $listStmt->get_result();
           <h5 class="card-title">
             List of Deceased Persons (<?= date("F Y", strtotime("$year-$month-01")); ?>)
           </h5>
-          <table class="table table-hover table-bordered datatable">
-            <thead class="table-dark">
+          <table class="table datatable">
+            <thead>
               <tr>
                 <th>Name</th>
                 <th>OSCA ID</th>

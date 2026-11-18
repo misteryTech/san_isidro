@@ -118,7 +118,7 @@ $result = $dataStmt->get_result();
 
 
           <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table datatable">
               <thead>
                 <tr>
                   <th>OSCA ID</th>
@@ -298,8 +298,10 @@ $result = $dataStmt->get_result();
   }, 3000);
 
   // Handle pay button clicks
-  document.querySelectorAll('.payBtn').forEach(btn => {
-    btn.addEventListener('click', () => {
+  // Delegated: keeps working after the table is sorted or paged
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest('.payBtn');
+    if (!btn) return;
       osca_id.value = btn.dataset.osca;
       member_name.value = btn.dataset.name;
 
@@ -312,7 +314,6 @@ $result = $dataStmt->get_result();
       document.querySelectorAll('.payment-card')
         .forEach(c => c.classList.remove('border-primary'));
     });
-  });
 
   // Handle payment card selection
   document.querySelectorAll('.payment-card').forEach(card => {

@@ -51,7 +51,7 @@ $regional = fetchRecords($conn, "regional_fees", $osca_id);
                 <div class="card-body">
                     <h5 class="card-title">Monthly Dues</h5>
                     <?php if ($monthly_dues->num_rows > 0): ?>
-                        <table class="table table-striped">
+                        <table class="table datatable">
                             <thead>
                                 <tr>
                                     <th>Month</th>

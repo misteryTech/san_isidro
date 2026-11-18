@@ -56,7 +56,7 @@ ob_start();
                 <div class="card-body">
                     <h5 class="card-title">Deceased Payment Records</h5>
 
-                    <table class="table table-striped">
+                    <table class="table datatable">
                         <thead>
                             <tr>
                                 <th>Amount</th>

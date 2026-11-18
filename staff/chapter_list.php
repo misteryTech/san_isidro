@@ -84,7 +84,7 @@ while ($row = $result->fetch_assoc()) {
             </p>
           <?php endif; ?>
 
-          <table class="table table-striped">
+          <table class="table">
             <thead>
               <tr>
                 <th>#</th>

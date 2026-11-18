@@ -96,8 +96,8 @@ while ($row = $typeResult->fetch_assoc()) {
           <h5 class="card-title mb-3">Member List</h5>
 
           <div class="table-responsive">
-            <table class="table table-hover align-middle text-center">
-              <thead class="table-light">
+            <table class="table datatable">
+              <thead>
                 <tr>
                   <th>OSCA ID</th>
                   <th>First Name</th>

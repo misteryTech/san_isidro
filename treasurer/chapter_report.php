@@ -43,8 +43,8 @@ while ($row = $chapterPayments->fetch_assoc()) {
                     <h5 class="card-title mb-3">Total Payments Per Chapter</h5>
 
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle text-center">
-                            <thead class="table-light">
+                        <table class="table text-center">
+                            <thead>
                                 <tr>
                                     <th>#</th>
                                     <th>Chapter</th>

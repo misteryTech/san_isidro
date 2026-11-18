@@ -90,7 +90,7 @@ $result = $dataStmt->get_result();
           </form>
 
           <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table datatable">
               <thead>
                 <tr>
                   <th>OSCA ID</th>

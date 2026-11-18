@@ -84,8 +84,8 @@ $conn->close();
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">Disbursement List (<?= htmlspecialchars(date("F Y", strtotime("$year-$month-01"))) ?>)</h5>
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>Name</th>
                                 <th>OSCA ID</th>

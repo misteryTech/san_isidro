@@ -95,8 +95,8 @@ $users = $userStmt->get_result();
                     <h5 class="card-title text-secondary">User List</h5>
 
                     <div class="table-responsive">
-                        <table class="table table-bordered table-hover align-middle">
-                            <thead class="table-light">
+                        <table class="table datatable">
+                            <thead>
                                 <tr>
                                     <th>#</th>
                                     <th>OSCA ID</th>

@@ -39,7 +39,7 @@ $result = $stmt->get_result();
 
                     <?php if ($result->num_rows > 0): ?>
                         <div class="table-responsive">
-                            <table class="table table-bordered table-striped align-middle">
+                            <table class="table datatable">
                                 <thead>
                                     <tr>
                                         <th>#</th>

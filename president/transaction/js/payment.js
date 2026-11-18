@@ -3,12 +3,13 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedOscaId = null;
 
   // When opening the modal, set the user OSCA ID dynamically
-  document.querySelectorAll(".set-inactive-btn").forEach((button) => {
-    button.addEventListener("click", () => {
+  // Delegated: keeps working after the table is sorted or paged
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.set-inactive-btn');
+    if (!button) return;
       selectedOscaId = button.dataset.oscaId;
       document.getElementById("modalOscaId").textContent = selectedOscaId;
     });
-  });
 
   // Confirm button in modal
   document

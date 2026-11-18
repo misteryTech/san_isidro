@@ -53,8 +53,8 @@ $result = mysqli_query($conn, $query);
             <div class="card">
                 <div class="card-body">
                     <h5 class="card-title">Payment Details</h5>
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>OSCA ID</th>
                                 <th>Status</th>

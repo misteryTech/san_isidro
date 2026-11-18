@@ -32,7 +32,7 @@ $result = $stmt->get_result();
           <h5 class="card-title">Disbursement List</h5>
 
           <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table datatable">
               <thead>
                 <tr>
                   <th>Batch ID</th>
@@ -121,11 +121,12 @@ $result = $stmt->get_result();
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-  document.querySelectorAll('.release-btn').forEach(button => {
-    button.addEventListener('click', function () {
-      document.getElementById('releaseDisbursementId').value = this.dataset.id;
+  // Delegated: keeps working after the table is sorted or paged
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.release-btn');
+    if (!button) return;
+      document.getElementById('releaseDisbursementId').value = button.dataset.id;
     });
-  });
 });
 </script>
 

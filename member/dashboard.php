@@ -150,8 +150,8 @@ $hasPending = $stmt->num_rows > 0;
                     </p>
 
                     <div class="table-responsive">
-                        <table class="table table-bordered table-striped" id="approvedTable">
-                            <thead class="table-light">
+                        <table class="table" id="approvedTable">
+                            <thead>
                                 <tr>
                                     <th>#</th>
                                     <th>Name of Deceased</th>

@@ -34,8 +34,8 @@ $result = $stmt->get_result();
           </div>
 
           <!-- TABLE -->
-          <table class="table table-striped table-bordered datatable">
-            <thead class="table-dark">
+          <table class="table datatable">
+            <thead>
               <tr>
                 <th>Name</th>
                 <th>OSCA ID</th>

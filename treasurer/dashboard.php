@@ -60,8 +60,8 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
             <?= date("F Y", $firstDayOfMonth); ?>
         </h5>
 
-        <table class="table table-bordered text-center">
-            <thead class="table-light">
+        <table class="table text-center">
+            <thead>
                 <tr>
                     <th>Sun</th><th>Mon</th><th>Tue</th>
                     <th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th>
@@ -111,8 +111,8 @@ $startDay = date('w', $firstDayOfMonth); // 0 (Sun) - 6 (Sat)
                 <div class="card-body">
                     <h5 class="card-title">List of Deceased Person (<?= htmlspecialchars(date("F Y", strtotime("$year-$month-01"))) ?>)</h5>
 
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>Name</th>
                                 <th>OSCA ID</th>

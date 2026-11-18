@@ -154,7 +154,7 @@ $firstUnpaidId = $unpaid[0]['id'] ?? null;
 
                 <?php if (!empty($paid) || !empty($unpaid)): ?>
                 <div class="table-responsive">
-                    <table class="table table-bordered align-middle">
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -204,7 +204,7 @@ $firstUnpaidId = $unpaid[0]['id'] ?? null;
 
                 <?php if (!empty($unpaid)): ?>
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle">
+                    <table class="table">
                         <thead>
                             <tr>
                                 <th>#</th>

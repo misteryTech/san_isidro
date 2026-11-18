@@ -187,6 +187,8 @@
   const useDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isSmallScreen = window.matchMedia('(max-width: 1023.5px)').matches;
 
+  // Only when the editor library is on the page and an editor exists
+  if (typeof tinymce !== 'undefined' && document.querySelector('textarea.tinymce-editor')) {
   tinymce.init({
     selector: 'textarea.tinymce-editor',
     plugins: 'preview importcss searchreplace autolink autosave save directionality code visualblocks visualchars fullscreen image link media codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount help charmap quickbars emoticons accordion',
@@ -260,6 +262,7 @@
     content_css: useDarkMode ? 'dark' : 'default',
     content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:16px }'
   });
+  }
 
   /**
    * Initiate Bootstrap validation check
@@ -283,22 +286,23 @@
    */
   const datatables = select('.datatable', true)
   datatables.forEach(datatable => {
+    // Pages print a "No records found" row with colspan when a list is empty.
+    // The datatable can't handle colspan rows, so drop it and let the
+    // datatable show its own empty message instead.
+    datatable.querySelectorAll('tbody tr').forEach(tr => {
+      if (tr.cells.length === 1 && tr.cells[0].colSpan > 1) tr.remove();
+    });
+
     new simpleDatatables.DataTable(datatable, {
-      perPageSelect: [5, 10, 15, ["All", -1]],
-      columns: [{
-          select: 2,
-          sortSequence: ["desc", "asc"]
-        },
-        {
-          select: 3,
-          sortSequence: ["desc"]
-        },
-        {
-          select: 4,
-          cellClass: "green",
-          headerClass: "red"
-        }
-      ]
+      perPage: 10,
+      perPageSelect: [5, 10, 15, 25, 50, ["All", -1]],
+      labels: {
+        placeholder: "Search...",
+        perPage: "entries per page",
+        noRows: "No records found",
+        noResults: "No records match your search",
+        info: "Showing {start} to {end} of {rows} entries"
+      }
     });
   })
 

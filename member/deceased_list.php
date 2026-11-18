@@ -44,8 +44,8 @@ $result = $stmt->get_result();
                         Deceased Benefit Applications (From Registration Date)
                     </h5>
 
-                    <table class="table table-striped table-bordered align-middle">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>OSCA ID</th>
                                 <th>Status</th>

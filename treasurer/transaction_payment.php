@@ -26,7 +26,7 @@ $result = $stmt->get_result();
           <h5 class="card-title">Pending Deceased Benefit Requests</h5>
 
           <div class="table-responsive">
-            <table class="table table-hover">
+            <table class="table datatable">
               <thead>
                 <tr>
                   <th>ID</th>

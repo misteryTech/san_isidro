@@ -36,8 +36,8 @@ $result = $stmt->get_result();
                 <div class="card-body">
                     <h5 class="card-title">Payment Release Requests</h5>
 
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>Deceased Benefit ID</th>
                                 <th>Release Amount</th>

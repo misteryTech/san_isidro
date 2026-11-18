@@ -48,8 +48,8 @@ $membershipFeeCheckStmt = $conn->prepare("
                 <div class="card-body">
                     <h5 class="card-title">Member Request to Regular</h5>
 
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>Name</th>
                                 <th>OSCA ID</th>

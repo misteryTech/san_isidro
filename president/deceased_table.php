@@ -33,8 +33,8 @@ $verifyStmt = $conn->prepare("
                         Deceased Regular Member Benefit Applications
                     </h5>
 
-                    <table class="table table-striped table-bordered datatable">
-                        <thead class="table-dark">
+                    <table class="table datatable">
+                        <thead>
                             <tr>
                                 <th>Deceased Name</th>
                                 <th>OSCA ID</th>

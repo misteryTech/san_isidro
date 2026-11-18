@@ -120,8 +120,8 @@ $grandTotal = $grandTotalStmt->get_result()->fetch_assoc()['grand_total'] ?? 0;
                         </select>
                     </form>
 
-                    <table class="table table-striped table-bordered">
-                        <thead class="table-dark">
+                    <table class="table">
+                        <thead>
                             <tr>
                                 <th>#</th>
                                 <th>Name</th>
