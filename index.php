@@ -59,6 +59,9 @@ if ($dashboard = dashboard_for_current_user()) {
                       <input type="password" name="password" class="form-control" id="yourPassword" required>
                       <div class="invalid-feedback">Please enter your password!</div>
                     </div>
+                    <div class="col-12 text-end mt-1">
+                      <a href="forgot_password.php" class="small">Forgot password?</a>
+                    </div>
 
                     <div class="col-12">
                       <div class="form-check">

@@ -14,6 +14,7 @@ $menus = [
         ['Members', 'bi bi-person', [
             ['member_list', 'Member List'],
             ['member_registration', 'Member Registration'],
+            ['password_requests', 'Password Requests'],
         ], ['view_user', 'view_deceased_profile']],
         ['Payment', 'bi bi-currency-dollar', [
             ['payment_list', 'Payment List'],
@@ -29,6 +30,7 @@ $menus = [
             ['member_request', 'Member Request'],
             ['regular_member', 'Regular Member'],
             ['deceased_member', 'Deceased Member'],
+            ['password_requests', 'Password Requests'],
         ]],
         ['Staff', 'bi bi-person', [
             ['staff', 'Staff List'],
