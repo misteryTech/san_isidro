@@ -26,12 +26,13 @@ $menus = [
 
     'president' => [
         ['Members', 'bi bi-person', [
+            ['member_list', 'Member List'],
             ['associate_member', 'Associate Member'],
             ['member_request', 'Member Request'],
             ['regular_member', 'Regular Member'],
             ['deceased_member', 'Deceased Member'],
             ['password_requests', 'Password Requests'],
-        ]],
+        ], ['view_user']],
         ['Staff', 'bi bi-person', [
             ['staff', 'Staff List'],
         ]],

@@ -32,6 +32,7 @@ $result = paginate($result);
                                 <th>Name</th>
                                 <th>OSCA ID</th>
                                 <th>Date Applied</th>
+                                <th>Action</th>
 
                             </tr>
                         </thead>
@@ -43,6 +44,7 @@ $result = paginate($result);
                                     <td><?= htmlspecialchars(($row['first_name'] ?? '') . ' ' . ($row['last_name'] ?? '')); ?></td>
                                     <td><?= htmlspecialchars($row['osca_id']); ?></td>
                                     <td><?= htmlspecialchars($row['date_registration'] ?? ''); ?></td>
+                                    <td><a href="<?= e(page_link('view_user', 'user', $row['id'])) ?>" class="btn btn-sm btn-primary"><i class="bi bi-eye"></i> View</a></td>
 
                                 </tr>
 
