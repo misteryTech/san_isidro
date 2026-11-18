@@ -61,6 +61,9 @@ if (!empty($search)) {
 }
 $userStmt->execute();
 $users = $userStmt->get_result();
+// 10 per page (this list used to print every member at once)
+require_once __DIR__ . '/../includes/paginate.php';
+$users = paginate($users);
 ?>
 
 <section class="section">
@@ -167,6 +170,7 @@ $users = $userStmt->get_result();
                                 ?>
                             </tbody>
                         </table>
+<?php table_pagination($users, 'members'); ?>
                     </div>
 
                     <?php if ($users->num_rows === 0): ?>

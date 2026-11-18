@@ -113,29 +113,45 @@ function table_search(PagedResult $r, $placeholder = 'Search...')
 /** Pagination + "Showing x–y of z" below a table (same layout as Chapter List). */
 function table_pagination(PagedResult $r, $noun = 'records')
 {
-    if ($r->total === 0) {
+    pagination_links($r->page, $r->pages, $r->total, $r->perPage, $noun);
+}
+
+/**
+ * Compact pager: « Prev 1 … 6 7 8 … 161 Next »  and  "Showing 71–80 of 1,610".
+ * For pages that page in SQL themselves (current page, page count, total rows).
+ * Links keep the other URL filters (search, month, ...).
+ */
+function pagination_links($page, $pages, $total, $perPage, $noun = 'records')
+{
+    $page  = max(1, (int) $page);
+    $pages = max(1, (int) $pages);
+    $total = (int) $total;
+    if ($total === 0) {
         return; // the page's own "No ... found" row is shown
     }
-    if ($r->pages > 1):
-        $start = max(1, $r->page - 2);
-        $end   = min($r->pages, $r->page + 2);
+    if ($pages > 1):
+        $start = max(1, $page - 2);
+        $end   = min($pages, $page + 2);
         $link  = function ($p, $label = null, $active = false, $disabled = false) {
             $cls = 'page-item' . ($active ? ' active' : '') . ($disabled ? ' disabled' : '');
             echo '<li class="' . $cls . '"><a class="page-link" href="' . e(page_url(['page' => $p])) . '">' . ($label ?? $p) . '</a></li>';
         };
         ?>
         <nav aria-label="Table pagination">
-          <ul class="pagination justify-content-end mb-0">
-            <?php $link($r->page - 1, '&laquo; Prev', false, $r->page <= 1); ?>
+          <ul class="pagination justify-content-end flex-wrap mb-0">
+            <?php $link($page - 1, '&laquo; Prev', false, $page <= 1); ?>
             <?php if ($start > 1): $link(1); if ($start > 2): ?><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; endif; ?>
-            <?php for ($p = $start; $p <= $end; $p++) $link($p, null, $p === $r->page); ?>
-            <?php if ($end < $r->pages): if ($end < $r->pages - 1): ?><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; $link($r->pages); endif; ?>
-            <?php $link($r->page + 1, 'Next &raquo;', false, $r->page >= $r->pages); ?>
+            <?php for ($p = $start; $p <= $end; $p++) $link($p, null, $p === $page); ?>
+            <?php if ($end < $pages): if ($end < $pages - 1): ?><li class="page-item disabled"><span class="page-link">…</span></li><?php endif; $link($pages); endif; ?>
+            <?php $link($page + 1, 'Next &raquo;', false, $page >= $pages); ?>
           </ul>
         </nav>
-    <?php endif; ?>
+    <?php endif;
+    $from = ($page - 1) * $perPage + 1;
+    $to   = min($page * $perPage, $total);
+    ?>
     <p class="text-muted small mt-2 text-end">
-      Showing <?= $r->offset + 1 ?>–<?= $r->offset + $r->num_rows ?> of <?= $r->total ?> <?= e($noun) ?>
+      Showing <?= number_format($from) ?>–<?= number_format($to) ?> of <?= number_format($total) ?> <?= e($noun) ?>
     </p>
     <?php
 }

@@ -37,6 +37,9 @@ $countStmt->bind_param("ssss", $searchLike, $searchLike, $searchLike, $searchLik
 $countStmt->execute();
 $totalRows = $countStmt->get_result()->fetch_assoc()['total'];
 $totalPages = ceil($totalRows / $limit);
+$page = min(max(1, $page), max(1, (int) $totalPages));   // page number past the end -> last page
+$offset = ($page - 1) * $limit;
+require_once __DIR__ . '/../includes/paginate.php';
 
 /* =======================
    Fetch Paginated Data
@@ -177,20 +180,8 @@ $result = $dataStmt->get_result();
             </table>
           </div>
 
-          <!-- 📄 Pagination -->
-          <?php if ($totalPages > 1): ?>
-            <nav>
-              <ul class="pagination justify-content-center mt-3">
-                <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                  <li class="page-item <?= ($i == $page) ? 'active' : ''; ?>">
-                    <a class="page-link" href="?page=<?= $i; ?>&search=<?= urlencode($search); ?>">
-                      <?= $i; ?>
-                    </a>
-                  </li>
-                <?php endfor; ?>
-              </ul>
-            </nav>
-          <?php endif; ?>
+          <!-- Pagination: Prev 1 … 6 7 8 … last Next (keeps the search) -->
+          <?php pagination_links($page, $totalPages, $totalRows, $limit, 'members'); ?>
 
         </div>
       </div>
