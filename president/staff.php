@@ -98,17 +98,17 @@ $result = paginate($result);
 
                     <div class="col-md-4">
                         <label class="form-label">First Name</label>
-                        <input type="text" name="first_name" class="form-control" required>
+                        <input type="text" name="first_name" data-rule="name" class="form-control" required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Middle Name</label>
-                        <input type="text" name="middle_name" class="form-control" required>
+                        <input type="text" name="middle_name" data-rule="name" class="form-control" required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="form-label">Last Name</label>
-                        <input type="text" name="last_name" class="form-control" required>
+                        <input type="text" name="last_name" data-rule="name" class="form-control" required>
                     </div>
 
 
@@ -140,7 +140,7 @@ $result = paginate($result);
 
                     <div class="col-md-6">
                         <label class="form-label">OSCA ID</label>
-                        <input type="text" name="osca_id" class="form-control" required>
+                        <input type="text" name="osca_id" data-rule="osca" class="form-control" required>
                     </div>
 
                     <div class="col-md-6">
@@ -161,7 +161,7 @@ $result = paginate($result);
 
                     <div class="col-md-6">
                         <label class="form-label">Place of Birth</label>
-                        <input type="text" name="place_birth" class="form-control">
+                        <input type="text" name="place_birth" data-rule="text" class="form-control">
                     </div>
 
                     <div class="col-md-6">
@@ -175,7 +175,7 @@ $result = paginate($result);
 
                     <div class="col-md-6">
                         <label class="form-label">Pension Details</label>
-                        <input type="text" name="pension_details" class="form-control">
+                        <input type="text" name="pension_details" data-rule="text" class="form-control">
                     </div>
 
                     <div class="col-md-6">
@@ -214,7 +214,7 @@ $result = paginate($result);
 
                     <div class="col-md-6">
                         <label class="form-label">Mobile Number</label>
-                        <input type="mobileno" name="mobileno" class="form-control">
+                        <input type="text" name="mobileno" data-rule="mobile" class="form-control">
                     </div>
 
                     <div class="col-md-6">
@@ -250,3 +250,4 @@ include __DIR__ . '/../templates/layout.php';
 ?>
 
 <script src="transaction/js/staff_registration.js"></script>
+<script src="../assets/js/input_rules.js"></script>

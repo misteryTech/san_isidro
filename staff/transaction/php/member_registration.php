@@ -30,6 +30,21 @@ $date_added      = date("Y-m-d H:i:s");
 if (empty($osca_id) || empty($first_name) || empty($last_name) || empty($mobileno) || empty($password)) {
     response("error", "Please fill in all required fields.");
 }
+// No special characters; mobile number exactly 11 digits (same rules as the form)
+require_once __DIR__ . '/../../../includes/validate.php';
+$error = validate_fields($_POST, [
+    'osca_id'         => ['osca',   'OSCA ID',         true],
+    'first_name'      => ['name',   'First name',      true],
+    'middle_name'     => ['name',   'Middle name',     false],
+    'last_name'       => ['name',   'Last name',       true],
+    'place_birth'     => ['text',   'Place of birth',  false],
+    'pension_details' => ['text',   'Pension details', false],
+    'mobileno'        => ['mobile', 'Mobile number',   true],
+]);
+if ($error) {
+    response("error", $error);
+}
+
 // Check duplicate OSCA ID only
 $check = $conn->prepare("SELECT id FROM user_table WHERE osca_id = ?");
 $check->bind_param("s", $osca_id);

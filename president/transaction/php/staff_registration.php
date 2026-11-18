@@ -14,6 +14,24 @@ try {
         }
     }
 
+    // No special characters; mobile number exactly 11 digits (same rules as the form)
+    require_once __DIR__ . '/../../../includes/validate.php';
+    $error = validate_fields($_POST, [
+        'osca_id'         => ['osca',   'OSCA ID',         true],
+        'first_name'      => ['name',   'First name',      true],
+        'middle_name'     => ['name',   'Middle name',     false],
+        'last_name'       => ['name',   'Last name',       true],
+        'place_birth'     => ['text',   'Place of birth',  false],
+        'pension_details' => ['text',   'Pension details', false],
+        'mobileno'        => ['mobile', 'Mobile number',   false],
+    ]);
+    if ($error) {
+        throw new Exception($error);
+    }
+    if (!in_array($_POST['position'], ['encoder', 'treasurer', 'president', 'staff'], true)) {
+        throw new Exception('Invalid position.');
+    }
+
     // Required
     $first_name  = $_POST['first_name'];
     $middle_name = $_POST['middle_name'];

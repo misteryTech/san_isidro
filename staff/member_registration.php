@@ -26,7 +26,7 @@ require_once __DIR__ . '/../database/connection.php';
                 <!-- OSCA ID and Chapter -->
                 <div class="col-md-6">
                   <label for="oscaId" class="form-label">OSCA ID No.</label>
-                  <input type="text" name="osca_id" class="form-control" id="oscaId" required>
+                  <input type="text" name="osca_id" data-rule="osca" class="form-control" id="oscaId" required>
                   <div class="invalid-feedback">Please enter your OSCA ID!</div>
                 </div>
 
@@ -42,19 +42,19 @@ require_once __DIR__ . '/../database/connection.php';
                 <!-- Name Fields -->
                 <div class="col-md-4">
                   <label for="firstName" class="form-label">First Name</label>
-                  <input type="text" name="first_name" class="form-control" id="firstName" required>
+                  <input type="text" name="first_name" data-rule="name" class="form-control" id="firstName" required>
                   <div class="invalid-feedback">Please enter your first name!</div>
                 </div>
 
                 <div class="col-md-4">
                   <label for="middleName" class="form-label">Middle Name</label>
-                  <input type="text" name="middle_name" class="form-control" id="middleName" required>
+                  <input type="text" name="middle_name" data-rule="name" class="form-control" id="middleName" required>
                   <div class="invalid-feedback">Please enter your middle name!</div>
                 </div>
 
                 <div class="col-md-4">
                   <label for="lastName" class="form-label">Last Name</label>
-                  <input type="text" name="last_name" class="form-control" id="lastName" required>
+                  <input type="text" name="last_name" data-rule="name" class="form-control" id="lastName" required>
                   <div class="invalid-feedback">Please enter your last name!</div>
                 </div>
 
@@ -81,7 +81,7 @@ require_once __DIR__ . '/../database/connection.php';
                 <!-- Place of Birth -->
                 <div class="col-md-12">
                   <label for="placeBirth" class="form-label">Place of Birth</label>
-                  <input type="text" name="place_birth" class="form-control" id="placeBirth" required>
+                  <input type="text" name="place_birth" data-rule="text" class="form-control" id="placeBirth" required>
                   <div class="invalid-feedback">Please enter your place of birth!</div>
                 </div>
 
@@ -98,7 +98,7 @@ require_once __DIR__ . '/../database/connection.php';
 
                 <div class="col-md-6">
                   <label for="pensionDetails" class="form-label">Pension Details</label>
-                  <input type="text" name="pension_details" class="form-control" id="pensionDetails">
+                  <input type="text" name="pension_details" data-rule="text" class="form-control" id="pensionDetails">
                 </div>
 
                 <!-- Contact & Password -->
@@ -107,11 +107,10 @@ require_once __DIR__ . '/../database/connection.php';
                   <label for="mobileno" class="form-label">Mobile No. (Guardian / Contact Person)</label>
                   <input
                     type="text"
-                    name="mobileno"
+                    name="mobileno" data-rule="mobile"
                     class="form-control"
                     id="mobileno"
                     maxlength="11"
-                    pattern="\d{11}"
                     required>
                   <div class="invalid-feedback">Please enter an 11-digit mobile number.</div>
                 </div>
@@ -141,3 +140,4 @@ $content = ob_get_clean();
 include __DIR__ . '/../templates/layout.php';
 ?>
 <script src="transaction/js/member_registration.js"></script>
+<script src="../assets/js/input_rules.js"></script>
