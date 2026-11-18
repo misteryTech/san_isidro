@@ -286,7 +286,7 @@ document.addEventListener('change', async (event) => {
     icon: 'question',
     title: on ? 'Give payment access?' : 'Remove payment access?',
     html: on ? '<b>' + name + '</b> will be able to take walk-in payments, record membership fees and confirm cashless payments while the treasurer is absent.'
-             : '<b>' + name + '</b> will no longer see the treasurer's payment pages.',
+             : '<b>' + name + '</b> will no longer see the treasurer payment pages.',
     showCancelButton: true, confirmButtonText: on ? 'Give access' : 'Remove access', confirmButtonColor: on ? '#198754' : '#dc3545',
   });
   if (!ask.isConfirmed) { sw.checked = !on; return; }
