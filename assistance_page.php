@@ -150,27 +150,43 @@ include('templates/header.php');
                   <div class="invalid-feedback">Please enter address.</div>
                 </div>
 
-                <!-- Document Upload -->
+                <!-- Document Upload: each document can have several files (pages, front/back) -->
                 <h6 class="mt-4 text-center">Required Documents</h6>
+                <p class="small text-muted text-center mb-0">
+                  You can add up to 5 files per document (e.g. each page, or front and back of an ID).
+                  PDF, JPG, PNG, WEBP or Word, up to 5 MB each.
+                </p>
 
-                <div class="col-12">
-                  <label class="form-label">Death Certificate</label>
-                  <input type="file" name="death_certificate" class="form-control" required>
+                <div class="col-12" data-multi-doc>
+                  <label class="form-label mb-1">Death Certificate <span class="text-danger">*</span> <span class="small text-muted">(All pages)</span></label>
+                  <input type="file" name="death_certificate[]" class="form-control" multiple data-required
+                         accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
+                  <ul class="list-group list-group-flush small mt-1" data-file-list></ul>
+                  <div class="invalid-feedback d-block" data-doc-error></div>
                 </div>
 
-                <div class="col-12">
-                  <label class="form-label">OSCA ID (Deceased)</label>
-                  <input type="file" name="osca_id_file" class="form-control" required>
+                <div class="col-12" data-multi-doc>
+                  <label class="form-label mb-1">OSCA ID (Deceased) <span class="text-danger">*</span> <span class="small text-muted">(Front and back)</span></label>
+                  <input type="file" name="osca_id_file[]" class="form-control" multiple data-required
+                         accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
+                  <ul class="list-group list-group-flush small mt-1" data-file-list></ul>
+                  <div class="invalid-feedback d-block" data-doc-error></div>
                 </div>
 
-                <div class="col-12">
-                  <label class="form-label">Claimant Valid ID</label>
-                  <input type="file" name="claimant_id" class="form-control" required>
+                <div class="col-12" data-multi-doc>
+                  <label class="form-label mb-1">Claimant Valid ID <span class="text-danger">*</span> <span class="small text-muted">(Front and back)</span></label>
+                  <input type="file" name="claimant_id[]" class="form-control" multiple data-required
+                         accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
+                  <ul class="list-group list-group-flush small mt-1" data-file-list></ul>
+                  <div class="invalid-feedback d-block" data-doc-error></div>
                 </div>
 
-                <div class="col-12">
-                  <label class="form-label">Barangay Clearance / Certificate</label>
-                  <input type="file" name="barangay_clearance" class="form-control">
+                <div class="col-12" data-multi-doc>
+                  <label class="form-label mb-1">Barangay Clearance / Certificate  <span class="small text-muted">(Optional)</span></label>
+                  <input type="file" name="barangay_clearance[]" class="form-control" multiple 
+                         accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,application/pdf,image/*">
+                  <ul class="list-group list-group-flush small mt-1" data-file-list></ul>
+                  <div class="invalid-feedback d-block" data-doc-error></div>
                 </div>
 
                 <!-- Submit -->

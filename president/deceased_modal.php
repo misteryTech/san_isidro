@@ -54,34 +54,24 @@
 
                 <h6 class="text-primary">Submitted Documents</h6>
 
+                <?php require_once __DIR__ . '/../includes/deceased_docs.php'; ?>
                 <ul class="list-group">
-                    <li class="list-group-item">
-                        Death Certificate
-                    <a href="../assets/js/transaction/<?= htmlspecialchars($row['death_certificate']); ?>"
-                    target="_blank"
-                    class="btn btn-sm btn-outline-primary float-end">
-                    View
-                    </a>
-
-
-                    </li>
-
-                    <li class="list-group-item">
-                        OSCA ID (Deceased)
-                        <a href="../assets/js/transaction/<?= e($row['osca_id_file']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
-                    </li>
-
-                    <li class="list-group-item">
-                        Claimant Valid ID
-                        <a href="../assets/js/transaction/<?= e($row['claimant_id']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
-                    </li>
-
-                    <?php if (!empty($row['barangay_clearance'])): ?>
-                        <li class="list-group-item">
-                            Barangay Clearance
-                            <a href="../assets/js/transaction/<?= e($row['barangay_clearance']) ?>" target="_blank" class="btn btn-sm btn-outline-primary float-end">View</a>
+                    <?php foreach (DECEASED_DOCS as $docKey => $doc): $docFiles = deceased_doc_files($row[$docKey] ?? ''); ?>
+                        <?php if (!$docFiles && !$doc['required']) continue; ?>
+                        <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-1">
+                            <span><?= e($doc['label']) ?>
+                                <span class="small text-muted">&middot; <?= count($docFiles) ?> file<?= count($docFiles) === 1 ? '' : 's' ?></span></span>
+                            <span>
+                                <?php if (!$docFiles): ?>
+                                    <span class="badge bg-danger">Missing</span>
+                                <?php endif; ?>
+                                <?php foreach ($docFiles as $n => $path): ?>
+                                    <a href="../assets/js/transaction/<?= e($path) ?>" target="_blank" rel="noopener"
+                                       class="btn btn-sm btn-outline-primary">View<?= count($docFiles) > 1 ? ' ' . ($n + 1) : '' ?></a>
+                                <?php endforeach; ?>
+                            </span>
                         </li>
-                    <?php endif; ?>
+                    <?php endforeach; ?>
                 </ul>
 
             </div>
