@@ -16,6 +16,7 @@ $query = "
     SELECT u.*, c.chapter_name
     FROM user_table u
     LEFT JOIN chapters c ON u.chapter = c.chapter_code
+    WHERE u.position = 'member'
 ";
 
 if ($result = $conn->query($query)) {

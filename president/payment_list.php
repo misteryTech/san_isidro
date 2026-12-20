@@ -37,6 +37,9 @@ LEFT JOIN (
     ON p.osca_id = u.osca_id COLLATE utf8mb4_unicode_ci
     AND p.deceased_benefit_id = dba.id
 
+-- members only; staff and officers are on the Staff List
+WHERE u.position = 'member'
+
 GROUP BY u.osca_id, u.first_name, u.last_name, u.date_registration
 ORDER BY total_missed_payments DESC
 ";

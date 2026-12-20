@@ -11,11 +11,11 @@ $month = isset($_GET['month']) ? (int)$_GET['month'] : date('n');
 $year  = isset($_GET['year']) ? (int)$_GET['year'] : date('Y');
 
 /* ===========================
-   TOTAL USERS COUNT
+   TOTAL MEMBERS / STAFF COUNT (kept separate)
    =========================== */
-$userCountStmt = $conn->prepare("SELECT COUNT(*) AS total FROM user_table");
+$userCountStmt = $conn->prepare("SELECT COALESCE(SUM(position = 'member'), 0) AS members, COALESCE(SUM(position <> 'member'), 0) AS staff FROM user_table");
 $userCountStmt->execute();
-$totalUsers = $userCountStmt->get_result()->fetch_assoc()['total'];
+['members' => $totalMembers, 'staff' => $totalStaff] = $userCountStmt->get_result()->fetch_assoc();
 
 /* ===========================
    PENDING MEMBERSHIP COUNT
@@ -80,7 +80,8 @@ while ($row = $calendarResult->fetch_assoc()) {
 
 <?php
 $stats = [
-    ['Users', 'Total', $totalUsers, 'bi-people'],
+    ['Members', 'Total', $totalMembers, 'bi-people'],
+    ['Staff', 'Officers and staff', $totalStaff, 'bi-person-badge'],
     ['Members', 'Pending', $totalPending, 'bi-hourglass-split'],
     ['Deceased', 'Requests', $totalDeceasedRequests, 'bi-heartbreak'],
     ['Payments', 'Pending', $totalPendingPayments, 'bi-cash-stack']
@@ -88,7 +89,7 @@ $stats = [
 
 foreach ($stats as [$title, $label, $value, $icon]):
 ?>
-<div class="col-xxl-3 col-md-3">
+<div class="col-md-4 col-xl">
     <div class="card info-card">
         <div class="card-body">
             <h5 class="card-title"><?= $title ?> <span>| <?= $label ?></span></h5>

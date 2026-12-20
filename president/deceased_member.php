@@ -5,7 +5,7 @@ ob_start();
 require_once __DIR__ . '/../database/connection.php';
 
 $stmt = $conn->prepare("
-  SELECT id, first_name, last_name, osca_id, date_registration FROM user_table AS ut WHERE status = 'Deceased'
+  SELECT id, first_name, last_name, osca_id, date_registration FROM user_table AS ut WHERE position = 'member' AND status = 'Deceased'
 ");
 
 $stmt->execute();

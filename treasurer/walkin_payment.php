@@ -43,11 +43,11 @@ $userSql = "
         u.first_name,
         u.last_name,
         u.chapter
-    FROM user_table u WHERE account = 'Regular' AND status = 'Active'
+    FROM user_table u WHERE u.position = 'member' AND account = 'Regular' AND status = 'Active'
 ";
 
 if (!empty($search)) {
-    $userSql .= " WHERE u.osca_id LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ?";
+    $userSql .= " AND (u.osca_id LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ?)";
     $searchParam = "%{$search}%";
     $params = [$searchParam, $searchParam, $searchParam];
     $types  = "sss";
