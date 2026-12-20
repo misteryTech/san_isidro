@@ -28,6 +28,9 @@ $result = paginate($result);
 ?>
 
 <div class="section section-dashboard">
+  <?php foreach (['success' => 'success', 'error' => 'danger'] as $key => $color): if (!empty($_SESSION[$key])): ?>
+    <div class="alert alert-<?= $color ?>"><?= e($_SESSION[$key]) ?></div>
+  <?php unset($_SESSION[$key]); endif; endforeach; ?>
   <div class="row">
     <div class="col-12">
       <div class="card">

@@ -1,5 +1,6 @@
 
-document.getElementById("approveForm").addEventListener("submit", async function (e) {
+// The form is only on the page while the request is pending
+document.getElementById("approveForm")?.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const form = this;

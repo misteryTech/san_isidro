@@ -53,32 +53,39 @@ $result = paginate($result);
                     <td><span class="badge bg-success text-light"><?= htmlspecialchars($row['status']); ?></span></td>
                     <td>
                                                                       <?php
-                                      // Check if this OSCA ID has a release request (any status, or just Pending)
+                                      // Latest release request for this OSCA ID; after a decline a new one can be sent
                                       $releaseCheckStmt = $conn->prepare("
-                                          SELECT 1
+                                          SELECT *
                                           FROM payment_release_requests
                                           WHERE osca_id = ?
+                                          ORDER BY id DESC
                                           LIMIT 1
                                       ");
                                       $releaseCheckStmt->bind_param("s", $row['osca_id']);
                                       $releaseCheckStmt->execute();
-                                      $releaseCheckStmt->store_result();
-                                      $hasPendingRelease = $releaseCheckStmt->num_rows > 0;
+                                      $lastRequest = $releaseCheckStmt->get_result()->fetch_assoc();
+                                      $isDeclined = $lastRequest && $lastRequest['status'] === 'Declined';
+                                      $hasOpenRelease = $lastRequest && !$isDeclined;
                                       ?>
 
                                       <!-- Button -->
-                                      <?php if ($hasPendingRelease): ?>
+                                      <?php if ($hasOpenRelease): ?>
                                           <button class="btn btn-secondary btn-sm" disabled>
-                                              Pending Release
+                                              <?= $lastRequest['status'] === 'Approved' ? 'Release Approved' : 'Pending Release' ?>
                                           </button>
                                       <?php else: ?>
                                           <button class="btn btn-warning btn-sm"
                                                   data-bs-toggle="modal"
                                                   data-bs-target="#releaseModal<?= $row['id']; ?>">
-                                              Release
+                                              <?= $isDeclined ? 'Request Again' : 'Release' ?>
                                           </button>
 
                                          <a class="btn btn-primary btn-sm" href="<?= e(page_link('view_deceased_profile', 'osca', $row['osca_id'])) ?>">Profile</a>
+                                         <?php if ($isDeclined): ?>
+                                           <div class="small text-danger mt-1">
+                                             Declined (₱<?= number_format($lastRequest['release_amount'], 2) ?>): <?= e($lastRequest['decline_reason'] ?? '') ?>
+                                           </div>
+                                         <?php endif; ?>
                                       <?php endif; ?>
 
 

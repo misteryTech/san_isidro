@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../includes/auth.php';
 require_role_api('treasurer');
 require_once __DIR__ . "/../../../database/connection.php";
+require_once __DIR__ . '/../../../includes/fees.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -17,7 +18,7 @@ if (empty($_POST['disbursement_id'])) {
 }
 
 $disbursement_id = (int) $_POST['disbursement_id'];
-$released_by     = 'Treasurer'; // fixed value as requested
+$released_by     = fee_recorder(); // "Name (Treasurer)", for the claim logs
 
 /*
 |--------------------------------------------------------------------------
@@ -57,12 +58,12 @@ $updateStmt = $conn->prepare("
         released = 1,
         released_by = ?,
         released_date = NOW()
-    WHERE id = ? AND released = 0
+    WHERE id = ? AND (released IS NULL OR released = 0)
 ");
 
 $updateStmt->bind_param("si", $released_by, $disbursement_id);
 
-// "AND released = 0" also stops two clicks at the same moment both releasing.
+// New disbursements have released = NULL. The check also stops two clicks at the same moment both releasing.
 if ($updateStmt->execute() && $updateStmt->affected_rows === 1) {
     $_SESSION['success'] = 'Disbursement successfully released.';
 } else {

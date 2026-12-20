@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../includes/auth.php';
 require_role_api('president');
 require_once '../../../database/connection.php';
+require_once __DIR__ . '/../../../includes/fees.php';
 
 /* 🔐 Authorization */
 if (empty($_SESSION['password_verified']) || empty($_SESSION['approve_ids'])) {
@@ -16,6 +17,8 @@ if (!$position) {
     header("Location: " . $_SERVER['HTTP_REFERER']);
     exit;
 }
+
+$approved_by = fee_recorder(); // "Name (President)", for the claim logs
 
 $ids = $_SESSION['approve_ids'];
 $prr_id  = $ids['prr_id'] ?? null;
@@ -40,6 +43,21 @@ $conn->begin_transaction();
 
 try {
 
+    /* Only a request that is still pending, for the approved claim of the same member */
+    $stmtCheck = $conn->prepare("
+        SELECT prr.status, dba.id AS claim_id
+        FROM payment_release_requests prr
+        LEFT JOIN deceased_benefit_applications dba
+            ON dba.id = ? AND dba.osca_id = prr.osca_id AND dba.status = 'Approved'
+        WHERE prr.id = ? AND prr.osca_id = ?
+        FOR UPDATE
+    ");
+    $stmtCheck->bind_param("iis", $dba_id, $prr_id, $osca_id);
+    $stmtCheck->execute();
+    $request = $stmtCheck->get_result()->fetch_assoc();
+    if (!$request || !$request['claim_id']) throw new Exception("Request not found.");
+    if ($request['status'] !== 'Pending')   throw new Exception("This request was already decided.");
+
     /* 1️⃣ Insert disbursement batch */
     $stmtBatch = $conn->prepare("
         INSERT INTO disbursements
@@ -48,7 +66,7 @@ try {
     ");
     if (!$stmtBatch) throw new Exception("Prepare failed (disbursements): " . $conn->error);
 
-    $stmtBatch->bind_param("iissd", $prr_id, $dba_id, $osca_id, $position, $disb_amount);
+    $stmtBatch->bind_param("iissd", $prr_id, $dba_id, $osca_id, $approved_by, $disb_amount);
     $stmtBatch->execute();
     if ($stmtBatch->affected_rows === 0) throw new Exception("Failed to create disbursement record.");
     $batch_id = $stmtBatch->insert_id;
@@ -64,7 +82,7 @@ try {
     ");
     if (!$stmtPRR) throw new Exception("Prepare failed (payment_release_requests): " . $conn->error);
 
-    $stmtPRR->bind_param("si", $position, $prr_id);
+    $stmtPRR->bind_param("si", $approved_by, $prr_id);
     $stmtPRR->execute();
 
     /* 3️⃣ Update only the application this release belongs to */

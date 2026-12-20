@@ -41,20 +41,20 @@ if (!in_array($releasedMethod, ['Cash', 'Bank Transfer'])) {
 }
 
 try {
-    // Prevent duplicate pending requests
+    // One open request per member: a new one is allowed only after a decline
     $check = $conn->prepare("
         SELECT COUNT(*) AS cnt
         FROM payment_release_requests
-        WHERE osca_id = ? AND requested_by = ? AND status = 'Pending'
+        WHERE osca_id = ? AND status <> 'Declined'
     ");
-    $check->bind_param("si", $memberId, $requestedBy);
+    $check->bind_param("s", $memberId);
     $check->execute();
     $check->bind_result($count);
     $check->fetch();
     $check->close();
 
     if ($count > 0) {
-        echo json_encode(['error' => 'A pending release request for this member already exists.']);
+        echo json_encode(['error' => 'This member already has a pending or approved release request.']);
         exit;
     }
 

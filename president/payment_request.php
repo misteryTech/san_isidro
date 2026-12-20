@@ -9,6 +9,7 @@ require_once __DIR__ . '/../database/connection.php';
 ================================ */
 $sql = "
     SELECT
+        prr.id AS prr_id,
         prr.osca_id AS prr_osca_id,
         prr.release_amount,
         prr.released_method,
@@ -70,12 +71,12 @@ $result = paginate($result);
                                     <td><h4>Treasurer</h4></td>
                                     <td><?= htmlspecialchars(date('F d, Y h:i A', strtotime($row['requested_at']))); ?></td>
                                     <td>
-                                        <span class="badge bg-<?= $row['status'] === 'Approved' ? 'success' : ($row['status'] === 'pending' ? 'warning' : 'danger'); ?>">
+                                        <span class="badge bg-<?= $row['status'] === 'Approved' ? 'success' : ($row['status'] === 'Pending' ? 'warning' : 'danger'); ?>">
                                             <?= ucfirst($row['status']); ?>
                                         </span>
                                     </td>
                                     <td>
-                                            <a href="<?= e(page_link('view_payment_request', 'osca', $row['prr_osca_id'])) ?>"
+                                            <a href="<?= e(page_link('view_payment_request', 'release', $row['prr_id'])) ?>"
                                                 class="btn btn-primary btn-sm">
                                                 View
                                             </a>

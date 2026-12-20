@@ -45,6 +45,7 @@ $menus = [
             ['chapter_report', 'Chapter Report'],
             ['deceased_table', 'Deceased Request'],
             ['payment_request', 'Payment Release'],
+            ['claim_logs', 'Claim Logs'],
         ], ['view_payment_request']],
     ],
 
@@ -63,6 +64,7 @@ $menus = [
         ['Transaction', 'bi bi-cash', [
             ['transaction_payment', 'Release Payment'],
             ['confirm_payment', 'Confirm Payment'],
+            ['claim_logs', 'Claim Logs'],
         ]],
         ['Reports', 'bi bi-folder', [
             ['chapter_report', 'Chapter Report'],

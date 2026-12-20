@@ -18,11 +18,16 @@ try {
     $conn->begin_transaction();
 
     // Get osca_id
-    $stmt = $conn->prepare("SELECT osca_id FROM deceased_benefit_applications WHERE id = ?");
+    $stmt = $conn->prepare("SELECT osca_id, status FROM deceased_benefit_applications WHERE id = ? FOR UPDATE");
     $stmt->bind_param("i", $deceased_id);
     $stmt->execute();
     $result = $stmt->get_result()->fetch_assoc();
     $osca_id = $result['osca_id'] ?? null;
+
+    // Decide once: a second decision would overwrite who decided the first (claim logs)
+    if (!$result || $result['status'] !== 'Pending') {
+        throw new Exception($result ? 'This application was already decided.' : 'Application not found.');
+    }
 
     // Check if registered
     $isRegistered = false;

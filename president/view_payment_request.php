@@ -3,8 +3,11 @@ require_once __DIR__ . '/../includes/auth.php';
 require_role_page('president');
 ob_start();
 require_once __DIR__ . '/../database/connection.php';
+require_once __DIR__ . '/../includes/claims.php';
 
-$osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
+$prr_id = (int) ref_value('release');   // from the link token, never a plain id
+$row = null;
+$canDecline = decline_ready($conn);
 ?>
 
 <section class="section">
@@ -30,12 +33,13 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
                 <div class="card-body">
                     <h5 class="card-title">Payment Release Request Information</h5>
 
-                    <?php if ($osca_id): ?>
+                    <?php if ($prr_id): ?>
 
                         <?php
                         $stmt = $conn->prepare("
                             SELECT
                                 -- Payment Release
+                                prr.*,
                                 prr.id AS prr_id,
                                 prr.release_amount,
                                 prr.released_method,
@@ -63,14 +67,15 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
 
                             FROM payment_release_requests prr
                             INNER JOIN deceased_benefit_applications dba
-                                ON prr.osca_id = dba.osca_id
+                                ON prr.osca_id = dba.osca_id AND dba.status = 'Approved'
                             INNER JOIN user_table ut
                                 ON prr.osca_id = ut.osca_id
-                            WHERE prr.osca_id = ?
+                            WHERE prr.id = ?
+                            ORDER BY dba.id DESC
                             LIMIT 1
                         ");
 
-                        $stmt->bind_param("s", $osca_id);
+                        $stmt->bind_param("i", $prr_id);
                         $stmt->execute();
                         $result = $stmt->get_result();
 
@@ -169,6 +174,16 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
                                 </p>
                             </div>
 
+                            <?php if ($row['status'] === 'Declined'): ?>
+                                <div class="col-md-12">
+                                    <div class="alert alert-danger">
+                                        <strong>Declined</strong> by <?= e($row['declined_by'] ?? '') ?>
+                                        <?= !empty($row['declined_at']) ? 'on ' . e(date('F d, Y h:i A', strtotime($row['declined_at']))) : '' ?><br>
+                                        Reason: <?= e($row['decline_reason'] ?? '') ?>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if (!empty($row['remarks'])): ?>
                                 <div class="col-md-12">
                                     <p><strong>Remarks:</strong> <?= htmlspecialchars($row['remarks']); ?></p>
@@ -196,22 +211,27 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
                                             Approve
                                         </button>
 
-                                        <?php /* NOTE: decline_request.php does not exist yet - this button leads to "not found" */ ?>
-                                        <a href="<?= e(page_link('decline_request', 'osca', $osca_id)) ?>"
-                                        class="btn btn-danger btn-sm">
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#declineModal"
+                                                <?= $canDecline ? '' : 'disabled' ?>>
                                             Decline
-                                        </a>
+                                        </button>
+                                        <?php if (!$canDecline): ?>
+                                            <div class="small text-muted mt-2">To use Decline, run database/fixes/2026-12-21_decline_release.sql in phpMyAdmin once.</div>
+                                        <?php endif; ?>
                                     <?php endif; ?>
 
 
                             </div>
 
                         <?php else: ?>
-                            <p class="text-muted">No record found for this OSCA ID.</p>
+                            <p class="text-muted">Payment release request not found.</p>
                         <?php endif; ?>
 
                     <?php else: ?>
-                        <p class="text-muted">No OSCA ID provided.</p>
+                        <p class="text-muted">Payment release request not found.</p>
                     <?php endif; ?>
 
                 </div>
@@ -219,7 +239,35 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
 
         </div>
     </div>
-</section><!-- ✅ Approve Confirmation Modal -->
+</section>
+
+<?php if ($row && $row['status'] === 'Pending'): ?>
+<!-- Decline Modal -->
+<div class="modal fade" id="declineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" action="transaction/php/decline_request.php" onsubmit="this.querySelector('[type=submit]').disabled = true">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Decline Release Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Release Amount:</strong> ₱<?= number_format($row['release_amount'], 2); ?></p>
+                    <input type="hidden" name="ref" value="<?= e(url_token('release', $prr_id)) ?>">
+                    <label class="form-label" for="declineReason">Reason <span class="text-danger">*</span></label>
+                    <textarea name="reason" id="declineReason" class="form-control" rows="3" maxlength="255" placeholder="e.g. Wrong amount, should be 40,000" required></textarea>
+                    <div class="form-text">The treasurer will see this and can send a corrected request.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Decline Request</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ✅ Approve Confirmation Modal -->
 <div class="modal fade" id="approveModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form id="approveForm" method="POST" action="transaction/php/approve_request.php">
@@ -233,7 +281,7 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
                 <div class="modal-body">
 
                     <p><strong>Release Amount:</strong> ₱<?= number_format($row['release_amount'], 2); ?></p>
-                    <input type="hidden" name="osca_id" value="<?= htmlspecialchars($osca_id); ?>">
+                    <input type="hidden" name="osca_id" value="<?= htmlspecialchars($row['osca_id']); ?>">
                     <input type="hidden" name="prr_id" value="<?= htmlspecialchars($row['prr_id']); ?>">
                     <input type="hidden" name="dba_id" value="<?= htmlspecialchars($row['dba_id']); ?>">
                     <input type="number" name="amount" value="<?= htmlspecialchars($row['release_amount']); ?>">
@@ -273,11 +321,10 @@ $osca_id = ref_value('osca');   // from the link token, never a plain OSCA ID
         </form>
     </div>
 </div>
-
-
+<?php endif; ?>
 
 <?php
-$stmt?->close();
+if (isset($stmt)) $stmt->close();
 $conn->close();
 
 $content = ob_get_clean();
