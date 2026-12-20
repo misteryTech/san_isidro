@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../includes/auth.php';
 require_access_api('treasurer', 'payments'); // treasurer, or staff granted payment access
 require_once __DIR__ . '/../../../database/connection.php';
+require_once __DIR__ . '/../../../includes/fees.php';
 
 header('Content-Type: application/json');
 
@@ -45,12 +46,19 @@ try {
     }
 
     // 2. UPDATE PAYMENT
+    // who confirmed it, for the payment logs (new columns; skipped until the setup script is run)
+    $logged = isset(fee_columns($conn, 'payments')['confirmed_by']);
     $update = $conn->prepare("
         UPDATE payments
-        SET payment_status = 'completed'
-        WHERE id = ?
+        SET payment_status = 'completed'" . ($logged ? ", confirmed_at = NOW(), confirmed_by = ?" : "") . "
+        WHERE id = ? AND payment_status = 'pending'
     ");
-    $update->bind_param("i", $payment_id);
+    if ($logged) {
+        $by = fee_recorder();
+        $update->bind_param("si", $by, $payment_id);
+    } else {
+        $update->bind_param("i", $payment_id);
+    }
     $update->execute();
 
     if ($update->affected_rows === 0) {

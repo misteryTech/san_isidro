@@ -39,6 +39,7 @@ $menus = [
         ['Payment', 'bi bi-currency-dollar', [
             ['payment_list', 'Payment List'],
             ['payment_records', 'Payment Records'],
+            ['payment_logs', 'Payment Logs'],
         ]],
         ['Transaction', 'bi bi-folder', [
             ['chapter_report', 'Chapter Report'],
@@ -57,6 +58,7 @@ $menus = [
             ['walkin_payment', 'Walkin Payment'],
             ['membership_payment', 'Membership Payment'],
             ['payment_records', 'Payment Records'],
+            ['payment_logs', 'Payment Logs'],
         ], ['view_payment_details', 'payment_request']],
         ['Transaction', 'bi bi-cash', [
             ['transaction_payment', 'Release Payment'],
@@ -65,7 +67,7 @@ $menus = [
         ['Reports', 'bi bi-folder', [
             ['chapter_report', 'Chapter Report'],
             ['disburstment_list', 'Disburstment'],
-            ['transaction_reports', 'Transaction Logs'],
+            ['transaction_reports', 'Registration Report'],
             ['collection_reports', 'Collection Reports'],
         ]],
     ],
@@ -89,6 +91,7 @@ if (user_has_permission('payments')) {
         ['walkin_payment', 'Walk-in Payment'],
         ['membership_payment', 'Membership Payment'],
         ['payment_request', 'Cashless Payments'],
+        ['payment_logs', 'Payment Logs'],
     ], ['view_payment_details'], 'treasurer'];
 }
 

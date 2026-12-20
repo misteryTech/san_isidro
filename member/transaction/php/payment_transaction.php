@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../../includes/auth.php';
 require_role_api('member');
 require_once __DIR__ . "/../../../database/connection.php";
+require_once __DIR__ . '/../../../includes/fees.php';
 
 header("Content-Type: application/json");
 
@@ -19,7 +20,7 @@ $payment_method      = 'Cashless';
 $reference_no        = $_POST['reference_no'] ?? null;
 $remarks             = 'Cashless payment';
 $payment_status      = 'pending';
-$transact_by         = $_SESSION['fullname'] ?? 'System';
+$transact_by         = fee_recorder(); // "Name (Member)", for the payment logs
 
 if (!$osca_id || !$deceased_benefit_id || !$amount || !$reference_no) {
     echo json_encode([

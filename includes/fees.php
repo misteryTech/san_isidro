@@ -16,6 +16,14 @@ const FEE_TYPES = [
     'mortuary'   => ['table' => 'payments',        'label' => 'Mortuary Contribution', 'status' => 'payment_status', 'ok' => 'completed'],
 ];
 
+// Payment Logs: action => [label, badge colour]
+const PAYMENT_ACTIONS = [
+    'recorded'  => ['Recorded',  'success'],   // cash taken at the office
+    'submitted' => ['Submitted', 'warning'],   // cashless payment sent by the member
+    'confirmed' => ['Confirmed', 'primary'],   // cashless payment accepted
+    'voided'    => ['Voided',    'danger'],
+];
+
 const VOID_ROLES = ['treasurer', 'president'];
 
 /** Column name => SQL type for a table (cached per request). */
@@ -86,6 +94,7 @@ function payment_normalize($type, array $f)
     }
 
     $date = $f['paid_at'] ?? $f['payment_date'] ?? $f['due_date'] ?? null;
+    $online = ($f['transaction_type'] ?? '') === 'online';   // sent by the member, confirmed later
     $hasTime = isset($f['paid_at']) || isset($f['payment_date']);
 
     return [
@@ -103,7 +112,12 @@ function payment_normalize($type, array $f)
         'date_raw'    => $date,
         'paid_at'     => $date ? date($hasTime ? 'F j, Y g:i A' : 'F j, Y', strtotime($date)) : '',
         'osca_id'     => (string) $f['osca_id'],
-        'recorded_by' => (string) ($f['recorded_by'] ?? ($f['transact_by'] ?? '')),
+        // who received the money; for cashless that is whoever confirmed it
+        'recorded_by' => (string) ($online ? ($f['confirmed_by'] ?? '') : ($f['recorded_by'] ?? ($f['transact_by'] ?? ''))),
+        'online'      => $online,
+        'submitted_by'=> $online ? (string) ($f['transact_by'] ?? '') : '',
+        'confirmed_raw' => (string) ($f['confirmed_at'] ?? ''),
+        'voided_raw'  => (string) ($f['voided_at'] ?? ''),
         'released'    => !empty($f['payment_released']),
         'benefit_id'  => (int) ($f['deceased_benefit_id'] ?? 0),   // mortuary: which deceased member it is for
         'voided'      => $status === 'voided',
@@ -178,6 +192,44 @@ function payment_records(mysqli $conn, $type = '', $status = '')
     }
     usort($all, fn($a, $b) => strcmp((string) $b['date_raw'], (string) $a['date_raw']) ?: $b['id'] <=> $a['id']);
     return payment_add_members($conn, $all);
+}
+
+/**
+ * Payment Logs: one entry per action on every payment, newest first. Built from
+ * the who/when columns of the payments themselves, so it can't disagree with them.
+ * $action: '' or a PAYMENT_ACTIONS key. log_side says who acted: 'member' or 'staff'. $from / $to: '' or YYYY-MM-DD (inclusive).
+ */
+function payment_logs(mysqli $conn, $type = '', $action = '', $from = '', $to = '')
+{
+    $logs = [];
+    foreach (payment_records($conn, $type) as $r) {
+        $events = [];
+        if ($r['online']) {
+            // Older cashless payments were saved as 'System'; only the member can submit them
+            $by = in_array($r['submitted_by'], ['', 'System'], true) ? trim($r['member'] . ' (Member)') : $r['submitted_by'];
+            $events[] = ['submitted', $r['date_raw'], $by];
+        } else {
+            $events[] = ['recorded', $r['date_raw'], $r['recorded_by']];
+        }
+        if ($r['confirmed_raw'] !== '') $events[] = ['confirmed', $r['confirmed_raw'], $r['recorded_by']];
+        if ($r['voided_raw'] !== '')    $events[] = ['voided', $r['voided_raw'], $r['voided_by']];
+
+        foreach ($events as $step => [$what, $at, $by]) {
+            $day = substr((string) $at, 0, 10);
+            if (($action !== '' && $action !== $what) || ($from !== '' && $day < $from) || ($to !== '' && $day > $to)) continue;
+            $logs[] = $r + [
+                'log_action' => $what,
+                'log_label'  => PAYMENT_ACTIONS[$what][0],
+                'log_side'   => $what === 'submitted' ? 'member' : 'staff', // only members submit; the office does the rest
+                'log_by'     => $by,
+                'log_raw'    => (string) $at,
+                'log_step'   => $step,
+                'log_at'     => $at ? date(strlen($at) > 10 ? 'F j, Y g:i A' : 'F j, Y', strtotime($at)) : '',
+            ];
+        }
+    }
+    usort($logs, fn($a, $b) => strcmp($b['log_raw'], $a['log_raw']) ?: $b['log_step'] <=> $a['log_step'] ?: $b['id'] <=> $a['id']);
+    return $logs;
 }
 
 /**
