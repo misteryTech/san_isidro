@@ -52,7 +52,7 @@ ob_start(); // Capture page content
           $member_chapter          = $member['chapter'] ?? '';
           $member_pensioner        = $member['pensioner'] ?? '';
           $member_pensioner_details= $member['pension_details'] ?? '';
-          $cp_fullname             = $member['cp_fullname'] ?? '';
+          $cp_fullname             = trim(($member['cp_firstname'] ?? '') . ' ' . ($member['cp_lastname'] ?? ''));
           $cp_contact              = $member['cp_contact'] ?? '';
           $cp_mobileno                = $member['cp_mobileno'] ?? '';
           $cp_relationship         = $member['cp_relationship'] ?? '';

@@ -108,16 +108,22 @@ include('templates/header.php');
                 <!-- Deceased Member Info -->
                 <h6 class="mt-3 text-center">Deceased Member Information</h6>
 
-                <div class="col-md-6">
+                <div class="col-12">
                   <label class="form-label required">OSCA ID Number</label>
-                  <input type="text" name="osca_id" class="form-control" required>
+                  <input type="text" name="osca_id" data-rule="osca" class="form-control" required>
                   <div class="invalid-feedback">Please enter OSCA ID.</div>
                 </div>
 
                 <div class="col-md-6">
-                  <label class="form-label required">Full Name</label>
-                  <input type="text" name="deceased_name" class="form-control" required>
-                  <div class="invalid-feedback">Please enter full name.</div>
+                  <label class="form-label required">Deceased First Name</label>
+                  <input type="text" name="deceased_first_name" data-rule="name" class="form-control" required>
+                  <div class="invalid-feedback">Please enter the deceased member's first name.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Deceased Last Name</label>
+                  <input type="text" name="deceased_last_name" data-rule="name" class="form-control" required>
+                  <div class="invalid-feedback">Please enter the deceased member's last name.</div>
                 </div>
 
                 <div class="col-md-6">
@@ -136,9 +142,15 @@ include('templates/header.php');
                 <h6 class="mt-4 text-center">Claimant Information</h6>
 
                 <div class="col-md-6">
-                  <label class="form-label required">Claimant Full Name</label>
-                  <input type="text" name="claimant_name" class="form-control" required>
-                  <div class="invalid-feedback">Please enter claimant name.</div>
+                  <label class="form-label required">Claimant First Name</label>
+                  <input type="text" name="claimant_first_name" data-rule="name" class="form-control" required>
+                  <div class="invalid-feedback">Please enter the claimant's first name.</div>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label required">Claimant Last Name</label>
+                  <input type="text" name="claimant_last_name" data-rule="name" class="form-control" required>
+                  <div class="invalid-feedback">Please enter the claimant's last name.</div>
                 </div>
 
                 <div class="col-md-6">
@@ -155,13 +167,13 @@ include('templates/header.php');
 
                 <div class="col-md-6">
                   <label class="form-label required">Contact Number</label>
-                  <input type="text" name="contact" class="form-control" required>
+                  <input type="text" name="contact" data-rule="mobile" class="form-control" required>
                   <div class="invalid-feedback">Please enter contact number.</div>
                 </div>
 
-                <div class="col-md-6">
+                <div class="col-12">
                   <label class="form-label required">Address</label>
-                  <input type="text" name="address" class="form-control" required>
+                  <input type="text" name="address" data-rule="text" class="form-control" required>
                   <div class="invalid-feedback">Please enter address.</div>
                 </div>
 
@@ -228,4 +240,5 @@ include('templates/header.php');
 </main>
 
 <?php include('templates/footer.php'); ?>
+<script src="assets/js/input_rules.js"></script>
 <script src="assets/js/deceased_application.js"></script>

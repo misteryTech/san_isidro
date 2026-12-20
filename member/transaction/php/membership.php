@@ -27,6 +27,21 @@ if (empty($osca_id) || empty($cp_firstname) || empty($cp_lastname) || empty($cp_
     respond("error", "Required fields are missing.");
 }
 
+// Same rules as the form
+require_once __DIR__ . '/../../../includes/validate.php';
+$ruleError = validate_fields($_POST, [
+    'osca_id'         => ['osca',   'OSCA ID',                   true],
+    'cp_firstname'    => ['name',   'Contact person first name', true],
+    'cp_lastname'     => ['name',   'Contact person last name',  true],
+    'cp_relationship' => ['name',   'Relationship',              true],
+    'cp_contact'      => ['mobile', 'Contact number',            true],
+    'cp_email'        => ['email',  'Email',                     false],
+    'occupation'      => ['text',   'Occupation',                false],
+]);
+if ($ruleError) {
+    respond("error", $ruleError);
+}
+
 // 🔒 Check if membership already exists
 $check = $conn->prepare(
     "SELECT id FROM membership_table WHERE osca_id = ? LIMIT 1"

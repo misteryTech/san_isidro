@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Collect POST data safely
 $osca_id = $_SESSION['osca_id']; // always edit your own profile, never one named in the form
 $chapter = $_POST['chapter'] ?? '';
-$first_name = $_POST['first_name'] ?? '';
-$last_name = $_POST['last_name'] ?? '';
+$first_name = trim($_POST['first_name'] ?? '');
+$last_name = trim($_POST['last_name'] ?? '');
 $birth_date = $_POST['birth_date'] ?? '';
 $place_birth = $_POST['place_birth'] ?? '';
 $civil_status = $_POST['civil_status'] ?? '';

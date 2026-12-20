@@ -20,10 +20,12 @@ $place_birth   = trim($_POST['place_birth'] ?? '');
 $civil_status  = trim($_POST['civil_status'] ?? '');
 $pensioner     = trim($_POST['pensioner'] ?? '');
 $pension_details = trim($_POST['pension_details'] ?? '');
+$mobileno        = trim($_POST['mobileno'] ?? '');
 $member_account  = trim($_POST['member_account'] ?? '');
 
 // Contact person fields (only used if Associate)
-$cp_fullname     = trim($_POST['cp_fullname'] ?? '');
+$cp_firstname    = trim($_POST['cp_firstname'] ?? '');
+$cp_lastname     = trim($_POST['cp_lastname'] ?? '');
 $cp_relationship = trim($_POST['cp_relationship'] ?? '');
 $cp_contact      = trim($_POST['cp_contact'] ?? '');
 $cp_email        = trim($_POST['cp_email'] ?? '');
@@ -43,7 +45,9 @@ $ruleError = validate_fields($_POST, [
     'civil_status'    => ['name',   'Civil status',    false],
     'place_birth'     => ['text',   'Place of birth',  false],
     'pension_details' => ['text',   'Pension details', false],
-    'cp_fullname'     => ['name',   'Contact person name',         false],
+    'mobileno'        => ['mobile', 'Mobile number',   true],
+    'cp_firstname'    => ['name',   'Contact person first name',   false],
+    'cp_lastname'     => ['name',   'Contact person last name',    false],
     'cp_relationship' => ['name',   'Relationship',                false],
     'cp_contact'      => ['mobile', 'Contact person mobile number', false],
     'cp_email'        => ['email',  'Contact person email',         false],
@@ -69,12 +73,25 @@ $checkStmt->store_result();
 $existsInMembership = $checkStmt->num_rows > 0;
 $checkStmt->close();
 
+// Contact details are saved only when there is a membership record, so they are required only then
+if ($member_account === "Associate" && $existsInMembership) {
+    $ruleError = validate_fields($_POST, [
+        'cp_firstname' => ['name',   'Contact person first name',    true],
+        'cp_lastname'  => ['name',   'Contact person last name',     true],
+        'cp_contact'   => ['mobile', 'Contact person mobile number', true],
+    ]);
+    if ($ruleError) {
+        echo json_encode(['status' => 'error', 'message' => $ruleError]);
+        exit;
+    }
+}
+
 // -----------------------------------------------
 // UPDATE user_table (always, if osca_id is valid)
 // -----------------------------------------------
 $stmt = $conn->prepare("UPDATE user_table
     SET chapter=?, first_name=?, last_name=?, birth_date=?, place_birth=?,
-        civil_status=?, pensioner=?, pension_details=?
+        civil_status=?, pensioner=?, pension_details=?, mobileno=?
     WHERE osca_id=?");
 
 if (!$stmt) {
@@ -83,7 +100,7 @@ if (!$stmt) {
 }
 
 $stmt->bind_param(
-    "sssssssss",
+    "ssssssssss",
     $chapter,
     $first_name,
     $last_name,
@@ -92,6 +109,7 @@ $stmt->bind_param(
     $civil_status,
     $pensioner,
     $pension_details,
+    $mobileno,
     $osca_id
 );
 
@@ -109,11 +127,6 @@ $stmt->close();
 // -----------------------------------------------
 if ($member_account === "Associate" && $existsInMembership) {
 
-    // Split cp_fullname into first and last name
-    $nameParts  = explode(' ', $cp_fullname, 2);
-    $cp_fname   = $nameParts[0] ?? '';
-    $cp_lname   = $nameParts[1] ?? '';
-
     $mStmt = $conn->prepare("UPDATE membership_table
         SET cp_firstname=?, cp_lastname=?, cp_relationship=?,
             cp_contact=?, cp_email=?, cp_occupation=?
@@ -126,8 +139,8 @@ if ($member_account === "Associate" && $existsInMembership) {
 
     $mStmt->bind_param(
         "sssssss",
-        $cp_fname,
-        $cp_lname,
+        $cp_firstname,
+        $cp_lastname,
         $cp_relationship,
         $cp_contact,
         $cp_email,

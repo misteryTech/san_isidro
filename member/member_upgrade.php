@@ -47,13 +47,15 @@ ob_start(); // Capture page content
 
                                             <div class="col-md-6">
                                                 <label class="form-label fw-bold">First Name</label>
-                                                <input type="text" name="cp_firstname" class="form-control" required>
+                                                <input type="text" name="cp_firstname" data-rule="name" class="form-control" required>
+                                                <div class="invalid-feedback">Please enter the contact person's first name!</div>
                                             </div>
 
 
                                             <div class="col-md-6">
                                                 <label class="form-label fw-bold">Last Name</label>
-                                                <input type="text" name="cp_lastname" class="form-control" required>
+                                                <input type="text" name="cp_lastname" data-rule="name" class="form-control" required>
+                                                <div class="invalid-feedback">Please enter the contact person's last name!</div>
                                             </div>
 
                                             <div class="col-md-4 mt-3">
@@ -74,25 +76,27 @@ ob_start(); // Capture page content
 
                                             <div class="col-md-4 mt-3">
                                                 <label class="form-label fw-bold">Contact Number</label>
-                                                <input type="number" name="cp_contact" class="form-control" required>
+                                                <input type="text" name="cp_contact" data-rule="mobile" class="form-control" required>
+                                                <div class="invalid-feedback">Please enter the contact number!</div>
                                             </div>
 
                                             <div class="col-md-4 mt-3">
                                                 <label class="form-label fw-bold">Email</label>
                                                 <input type="email" name="cp_email" class="form-control">
+                                                <div class="invalid-feedback">Please enter a valid email address!</div>
                                             </div>
 
                                         </div>
 
                                         <div class="mb-3">
                                             <label class="form-label fw-bold">Occupation</label>
-                                            <input type="text" name="occupation" class="form-control">
+                                            <input type="text" name="occupation" data-rule="text" class="form-control">
                                         </div>
 
                                         <div class="text-center mt-4">
 
                                             <!-- Modal Dialog Scrollable -->
-                                            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalDialogScrollable">
+                                            <button type="button" class="btn btn-primary" id="reviewSubmit">
                                                 Review & Submit
                                             </button>
                                         </div>
@@ -162,6 +166,7 @@ ob_start(); // Capture page content
     </div>
 </section>
 
+<script src="../assets/js/input_rules.js"></script>
 <script src="transaction/js/membership.js"></script>
 <?php
 $content = ob_get_clean();

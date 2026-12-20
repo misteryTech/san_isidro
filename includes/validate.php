@@ -15,8 +15,8 @@ const FIELD_RULES = [
     // addresses / free text
     'text'   => ['re' => "/^[\\p{L}\\p{N} .,'#\\/()\\-]*$/u", 'max' => 150,
                  'msg' => "%s may only contain letters, numbers, spaces and . , - ' # / ( )"],
-    'mobile' => ['re' => "/^\\d{11}$/", 'max' => 11,
-                 'msg' => "%s must be exactly 11 digits (e.g. 09171234567)."],
+    'mobile' => ['re' => "/^09\\d{9}$/D", 'max' => 11,
+                 'msg' => "%s must be 11 digits and start with 09 (e.g. 09171234567)."],
     'email'  => ['re' => null, 'max' => 100,           // checked with FILTER_VALIDATE_EMAIL
                  'msg' => "%s must be a valid email address (e.g. name@example.com)."],
 ];

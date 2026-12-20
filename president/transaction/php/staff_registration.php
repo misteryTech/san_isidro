@@ -33,9 +33,9 @@ try {
     }
 
     // Required
-    $first_name  = $_POST['first_name'];
-    $middle_name = $_POST['middle_name'];
-    $last_name   = $_POST['last_name'];
+    $first_name  = trim($_POST['first_name']);
+    $middle_name = trim($_POST['middle_name']);
+    $last_name   = trim($_POST['last_name']);
     $osca_id     = $_POST['osca_id'];
     $position    = $_POST['position'];
     $password    = password_hash($_POST['password'], PASSWORD_DEFAULT);
@@ -48,7 +48,7 @@ try {
     $pensioner        = $_POST['pensioner'] ?? null;
     $pension_details  = $_POST['pension_details'] ?? null;
     $date_registration= $_POST['date_registration'] ?? date('Y-m-d H:i:s');
-    $mobileno            = $_POST['mobileno'] ?? null;
+    $mobileno            = trim($_POST['mobileno'] ?? '') ?: null;
     $account          = $_POST['account'] ?? 'Regular';
     $status           = $_POST['status'] ?? 'Active';
 

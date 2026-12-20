@@ -21,7 +21,8 @@ if (empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     claim_response(false, 'The files are too large together. Please use smaller files (for example photos instead of scans) and try again.');
 }
 
-$fields = ['osca_id', 'deceased_name', 'dob', 'date_of_death', 'claimant_name', 'relationship', 'contact', 'address'];
+$fields = ['osca_id', 'deceased_first_name', 'deceased_last_name', 'dob', 'date_of_death',
+           'claimant_first_name', 'claimant_last_name', 'relationship', 'contact', 'address'];
 $data = [];
 foreach ($fields as $f) {
     $data[$f] = trim($_POST[$f] ?? '');
@@ -29,6 +30,25 @@ foreach ($fields as $f) {
         claim_response(false, 'Please fill in all required fields.');
     }
 }
+
+// Same rules as the form
+require_once __DIR__ . '/../../../includes/validate.php';
+$ruleError = validate_fields($data, [
+    'osca_id'             => ['osca',   'OSCA ID',             true],
+    'deceased_first_name' => ['name',   'Deceased first name', true],
+    'deceased_last_name'  => ['name',   'Deceased last name',  true],
+    'claimant_first_name' => ['name',   'Claimant first name', true],
+    'claimant_last_name'  => ['name',   'Claimant last name',  true],
+    'contact'             => ['mobile', 'Contact number',      true],
+    'address'             => ['text',   'Address',             true],
+]);
+if ($ruleError) {
+    claim_response(false, $ruleError);
+}
+
+// The table keeps one name column for each person
+$data['deceased_name'] = $data['deceased_first_name'] . ' ' . $data['deceased_last_name'];
+$data['claimant_name'] = $data['claimant_first_name'] . ' ' . $data['claimant_last_name'];
 
 // Stored paths stay relative to this folder ("uploads/deceased/<name>")
 // because the review pages link to ../assets/js/transaction/<path>.

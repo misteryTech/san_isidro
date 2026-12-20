@@ -2,6 +2,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("membership_form");
   const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
 
+  // Check the fields before opening the guidelines: errors would be hidden behind it
+  const reviewBtn = document.getElementById("reviewSubmit");
+  if (form && reviewBtn) {
+    reviewBtn.addEventListener("click", () => {
+      if (!form.checkValidity()) {
+        form.classList.add("was-validated");
+        form.querySelector("input:invalid, select:invalid")?.focus();
+        return;
+      }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalDialogScrollable")).show();
+    });
+  }
+
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();

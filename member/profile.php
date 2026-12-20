@@ -52,6 +52,7 @@ ob_start(); // Capture page content
           $member_chapter          = $member['chapter'] ?? '';
           $member_pensioner        = $member['pensioner'] ?? '';
           $member_pensioner_details= $member['pension_details'] ?? '';
+          $has_contact_record      = !empty($member['id']); // mt.id: NULL when there is no membership record
           $cp_firstname             = $member['cp_firstname'] ?? '';
           $cp_lastname              = $member['cp_lastname'] ?? '';
           $cp_contact              = $member['cp_contact'] ?? '';
@@ -81,7 +82,9 @@ ob_start(); // Capture page content
               $member_chapter          = '';
               $member_pensioner        = '';
               $member_pensioner_details= '';
-              $cp_fullname             = '';
+              $has_contact_record      = false;
+              $cp_firstname            = '';
+              $cp_lastname             = '';
               $cp_contact              = '';
               $cp_email                = '';
               $cp_relationship         = '';
@@ -302,30 +305,40 @@ ob_start(); // Capture page content
                           <!-- Contact Info -->
                           <?php if ($member_account === "Associate"): ?>
                           <hr>
+                          <?php $cp_required = $has_contact_record ? 'required' : ''; ?>
                           <h5>Contact Person Information</h5>
                           <div class="row mt-2">
                               <div class="col-md-6">
-                                  <label for="cpFullname" class="form-label">Full Name</label>
-                                  <input type="text" name="cp_fullname" data-rule="name" value="<?= htmlspecialchars($cp_firstname . ' ' . $cp_lastname) ?>" class="form-control" id="cpFullname">
+                                  <label for="cpFirstname" class="form-label">First Name</label>
+                                  <input type="text" name="cp_firstname" data-rule="name" value="<?= htmlspecialchars($cp_firstname) ?>" class="form-control" id="cpFirstname" <?= $cp_required ?>>
+                                  <div class="invalid-feedback">Please enter the contact person's first name!</div>
                               </div>
+                              <div class="col-md-6">
+                                  <label for="cpLastname" class="form-label">Last Name</label>
+                                  <input type="text" name="cp_lastname" data-rule="name" value="<?= htmlspecialchars($cp_lastname) ?>" class="form-control" id="cpLastname" <?= $cp_required ?>>
+                                  <div class="invalid-feedback">Please enter the contact person's last name!</div>
+                              </div>
+                          </div>
+                          <div class="row mt-2">
                               <div class="col-md-6">
                                   <label for="cpRelationship" class="form-label">Relationship</label>
                                   <input type="text" name="cp_relationship" data-rule="name" value="<?= htmlspecialchars($cp_relationship) ?>" class="form-control" id="cpRelationship">
                               </div>
+                              <div class="col-md-6">
+                                  <label for="cpContact" class="form-label">Contact Number</label>
+                                  <input type="text" name="cp_contact" data-rule="mobile" value="<?= htmlspecialchars($cp_contact) ?>" class="form-control" id="cpContact" <?= $cp_required ?>>
+                                  <div class="invalid-feedback">Please enter the contact person's mobile number!</div>
+                              </div>
                           </div>
                           <div class="row mt-2">
-                              <div class="col-md-6">
-                                  <label for="cpContact" class="form-label">Contact</label>
-                                  <input type="text" name="cp_contact" data-rule="mobile" value="<?= htmlspecialchars($cp_contact) ?>" class="form-control" id="cpContact">
-                              </div>
                               <div class="col-md-6">
                                   <label for="cpEmail" class="form-label">Email</label>
                                   <input type="email" name="cp_email" value="<?= htmlspecialchars($cp_email) ?>" class="form-control" id="cpEmail">
                               </div>
-                          </div>
-                          <div class="col-md-6 mt-2">
+                          <div class="col-md-6">
                               <label for="cpOccupation" class="form-label">Occupation</label>
                               <input type="text" name="cp_occupation" data-rule="text" value="<?= htmlspecialchars($cp_occupation) ?>" class="form-control" id="cpOccupation">
+                          </div>
                           </div>
                           <?php endif; ?>
                             <input type="hidden" name="member_account" value="<?= htmlspecialchars($member_account) ?>">

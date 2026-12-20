@@ -23,8 +23,8 @@
       msg: "Letters, numbers, spaces and . , - ' # / ( ) only.",
     },
     mobile: {
-      re: /^\d{11}$/, strip: /\D/g, max: 11,
-      msg: "Mobile number must be exactly 11 digits (e.g. 09171234567).",
+      re: /^09\d{9}$/, strip: /\D/g, max: 11,
+      msg: "Mobile number must be 11 digits and start with 09 (e.g. 09171234567).",
     },
   };
 
@@ -53,13 +53,16 @@
     h.__t = setTimeout(() => (h.textContent = ""), 3000);
   }
 
-  function check(input) {
+  // atSubmit: also flag required fields that are still empty
+  function check(input, atSubmit) {
     const rule = RULES[input.dataset.rule];
     const value = input.value.trim();
     const fb = feedbackFor(input);
     if (value === "") {
-      input.setCustomValidity(""); // "required" (if set) handles empty fields
-      input.classList.remove("is-invalid");
+      // Spaces only would satisfy "required", so treat them as empty here
+      const missing = input.required && (atSubmit === true || input.value !== "");
+      input.setCustomValidity(missing ? "This field is required." : "");
+      input.classList.toggle("is-invalid", missing);
       fb.textContent = fb.dataset.original || "This field is required.";
       return;
     }
@@ -104,16 +107,17 @@
       // (e.g. Edit Profile). Other checks are left to the page and the server.
       form.addEventListener("submit", (e) => {
         const fields = [...form.querySelectorAll("input[data-rule]")];
-        fields.forEach(check);
+        fields.forEach((i) => check(i, true));
         const bad = fields.find((i) => i.validity.customError);
         if (bad) {
           e.preventDefault();
           e.stopImmediatePropagation();
+          form.classList.add("was-validated"); // show the other missing fields too
           bad.focus();
         }
       }, true);
       // after a successful registration the form is reset: clear old errors
-      form.addEventListener("reset", () => setTimeout(() => form.querySelectorAll("input[data-rule]").forEach(check)));
+      form.addEventListener("reset", () => setTimeout(() => form.querySelectorAll("input[data-rule]").forEach((i) => check(i))));
     });
   }
 
