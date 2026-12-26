@@ -46,6 +46,11 @@ try {
     } else {
         // Handle normal accept/decline action
         if ($action === 'accept') {
+            // Inactive members (set inactive, e.g. for unpaid contributions) are not covered
+            require_once __DIR__ . '/../../../includes/standing.php';
+            if (member_is_inactive($conn, $osca_id)) {
+                throw new Exception('This member is Inactive, so the claim cannot be approved. Set them Active again on the Payment List first, or decline the claim.');
+            }
             $newStatus = 'Approved';
             $promptMsg = 'Application approved successfully.';
         } else {

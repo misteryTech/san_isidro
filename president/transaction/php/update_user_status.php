@@ -1,28 +1,35 @@
 <?php
+/**
+ * President: set a member Inactive (no longer covered: cannot log in, and no
+ * death benefit can be filed or approved for them) or Active again.
+ *   POST JSON { osca_id, status: "Active" | "Inactive", reason }
+ * Logged in user_status_logs with the reason and who did it.
+ */
 require_once __DIR__ . '/../../../includes/auth.php';
 require_role_api('president');
-include('../../../database/connection.php');
-
-// Get JSON POST data
-$data = json_decode(file_get_contents('php://input'), true);
-
-$osca_id = $data['osca_id'] ?? '';
-$status  = $data['status'] ?? '';
-
+require_once __DIR__ . '/../../../database/connection.php';
+require_once __DIR__ . '/../../../includes/standing.php';
+require_once __DIR__ . '/../../../includes/fees.php'; // fee_recorder()
 header('Content-Type: application/json');
 
-if (!$osca_id || !$status) {
-    echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(['success' => false, 'message' => 'Invalid request.']);
     exit;
 }
 
-// Update user status
-$stmt = $conn->prepare("UPDATE user_table SET status = ? WHERE osca_id = ?");
-$stmt->bind_param("ss", $status, $osca_id);
+$data   = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$oscaId = trim((string) ($data['osca_id'] ?? ''));
+$status = ucfirst(strtolower(trim((string) ($data['status'] ?? ''))));   // "INACTIVE" -> "Inactive"
+$reason = (string) ($data['reason'] ?? '');
 
-if ($stmt->execute()) {
-    echo json_encode(['success' => true]);
-} else {
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+if ($oscaId === '') {
+    echo json_encode(['success' => false, 'message' => 'Missing member.']);
+    exit;
 }
-?>
+
+$error = set_member_status($conn, $oscaId, $status, $reason, fee_recorder());
+echo json_encode($error === null
+    ? ['success' => true, 'status' => $status, 'message' => $status === 'Inactive'
+        ? 'Member set Inactive. They can no longer log in or receive death benefits until set Active again.'
+        : 'Member is Active again.']
+    : ['success' => false, 'message' => $error]);

@@ -72,6 +72,7 @@ while ($row = $calendarResult->fetch_assoc()) {
 ?>
 
 <section class="section dashboard">
+<?php include __DIR__ . '/../templates/overdue_alert.php'; ?>
 
 <!-- =======================
      TOP STAT CARDS

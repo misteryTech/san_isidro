@@ -46,6 +46,12 @@ if ($ruleError) {
     claim_response(false, $ruleError);
 }
 
+// A member set Inactive (e.g. for unpaid contributions) is no longer covered
+require_once __DIR__ . '/../../../includes/standing.php';
+if (member_is_inactive($conn, $data['osca_id'])) {
+    claim_response(false, 'This member is not eligible for the death benefit (membership inactive). Please contact the association office.');
+}
+
 // The table keeps one name column for each person
 $data['deceased_name'] = $data['deceased_first_name'] . ' ' . $data['deceased_last_name'];
 $data['claimant_name'] = $data['claimant_first_name'] . ' ' . $data['claimant_last_name'];

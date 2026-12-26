@@ -62,6 +62,7 @@ $menus = [
             ['deceased_member', 'Deceased Member'],
         ], ['view_deceased_profile']],
         ['Payment', 'bi bi-cash', [
+            ['payment_list', 'Payment List'],
             ['walkin_payment', 'Walkin Payment'],
             ['membership_payment', 'Membership Payment'],
             ['payment_records', 'Payment Records'],
