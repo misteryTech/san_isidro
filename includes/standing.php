@@ -9,7 +9,8 @@
  *   missed 3 or more  Overdue (the president may set the member Inactive)
  *
  * An Inactive member cannot log in, and no death benefit can be filed or
- * approved for them, until the president sets them Active again.
+ * approved for them. Only the president sets a member Inactive; the president,
+ * treasurer or staff set them Active again at the office once they have paid.
  * Every change is written to user_status_logs with the reason and who did it.
  */
 

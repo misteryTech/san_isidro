@@ -34,7 +34,10 @@ if ($status === 'deceased') {
     login_response('error', 'This account is marked as deceased. Login not allowed.');
 }
 if ($status === 'inactive') {
-    login_response('error', 'This account is inactive. Please contact support.');
+    // Members are set inactive for unpaid contributions; only the office can reactivate them.
+    login_response('error', strtolower(trim($user['position'] ?? '')) === 'member'
+        ? 'Your membership is inactive. Please visit the association office to settle your contributions and have your account reactivated.'
+        : 'This account is inactive. Please contact the president.');
 }
 
 // New session ID on login (prevents session fixation).

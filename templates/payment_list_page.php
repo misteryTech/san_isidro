@@ -12,7 +12,9 @@ require_once __DIR__ . '/../includes/standing.php';
 require_once __DIR__ . '/../includes/paginate.php';
 ob_start();
 
-$canSetStatus = current_role() === 'president';
+// Only the president sets a member Inactive; any officer can reactivate one at the office
+$canDeactivate = current_role() === 'president';
+$canReactivate = in_array(current_role(), ['president', 'treasurer', 'staff'], true);
 
 $all    = standing_rows($conn);
 $counts = standing_counts($all);
@@ -65,7 +67,7 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
       <i class="bi bi-exclamation-octagon-fill fs-5"></i>
       <div>
         <strong><?= number_format($counts['overdue_active']) ?> active member<?= $counts['overdue_active'] === 1 ? ' has' : 's have' ?> missed <?= STANDING_OVERDUE ?> or more mortuary contributions.</strong>
-        <?= $canSetStatus
+        <?= $canDeactivate
             ? 'Remind them to pay, or set them Inactive so they are no longer covered.'
             : 'Please remind them to pay. Only the president can set a member Inactive.' ?>
       </div>
@@ -77,7 +79,7 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
       <h5 class="card-title">Payment List <span>| mortuary contributions per member</span></h5>
       <p class="small text-muted">
         Each death benefit approved after a member registered is one contribution they owe.
-        <strong>Inactive</strong> members cannot log in, and no death benefit can be filed or approved for them until they are set Active again.
+        <strong>Inactive</strong> members cannot log in, and no death benefit can be filed or approved for them until an officer sets them Active again at the office.
       </p>
 
       <div class="d-flex flex-wrap gap-2 align-items-start">
@@ -104,7 +106,7 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
               <th class="text-end">Paid</th>
               <th class="text-end">Missed</th>
               <th>Standing</th>
-              <?php if ($canSetStatus): ?><th>Action</th><?php endif; ?>
+              <?php if ($canReactivate): ?><th>Action</th><?php endif; ?>
             </tr>
           </thead>
           <tbody>
@@ -124,9 +126,9 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
                 <td class="text-end"><?= (int) $r['paid'] ?></td>
                 <td class="text-end fw-semibold <?= $r['missed'] ? "text-$sColor" : 'text-muted' ?>"><?= (int) $r['missed'] ?></td>
                 <td><span class="badge bg-<?= $sColor ?> <?= $sColor === 'warning' ? 'text-dark' : '' ?>"><i class="bi <?= $sIcon ?>"></i> <?= e($sLabel) ?></span></td>
-                <?php if ($canSetStatus): ?>
+                <?php if ($canReactivate): ?>
                 <td>
-                  <?php if ($r['status_key'] === 'active'): ?>
+                  <?php if ($r['status_key'] === 'active' && $canDeactivate): ?>
                     <button type="button" class="btn btn-sm <?= $r['standing'] === 'overdue' ? 'btn-danger' : 'btn-outline-danger' ?> status-btn"
                             data-osca="<?= e($r['osca_id']) ?>" data-name="<?= e(ucwords(mb_strtolower($r['name']))) ?>"
                             data-missed="<?= (int) $r['missed'] ?>" data-status="Inactive">
@@ -146,7 +148,7 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
               </tr>
             <?php endwhile; ?>
           <?php else: ?>
-            <tr><td colspan="<?= $canSetStatus ? 9 : 8 ?>" class="text-center text-muted py-4">No members found.</td></tr>
+            <tr><td colspan="<?= $canReactivate ? 9 : 8 ?>" class="text-center text-muted py-4">No members found.</td></tr>
           <?php endif; ?>
           </tbody>
         </table>
@@ -158,7 +160,7 @@ $statusTag = ['active' => 'success', 'inactive' => 'secondary', 'deceased' => 'd
 <?php
 $content = ob_get_clean();
 include __DIR__ . '/layout.php';
-if ($canSetStatus): ?>
+if ($canReactivate): ?>
 <script>
 document.addEventListener('click', async (event) => {
   const b = event.target.closest('.status-btn');
@@ -171,7 +173,7 @@ document.addEventListener('click', async (event) => {
     html: toInactive
       ? `They have missed <b>${missed}</b> contribution${missed === 1 ? '' : 's'}.<br>`
         + 'Once inactive they <b>cannot log in</b> and <b>no death benefit</b> can be filed or approved for them, until you set them active again.'
-      : 'They will be able to log in again, and death benefits can be filed for them.',
+      : 'Only do this once they have settled their contributions. They will be able to log in again, and death benefits can be filed for them.',
     icon: toInactive ? 'warning' : 'question',
     input: 'text',
     inputLabel: toInactive ? 'Reason (required)' : 'Reason (optional)',
@@ -185,7 +187,7 @@ document.addEventListener('click', async (event) => {
   if (!r.isConfirmed) return;
 
   try {
-    const res = await fetch('transaction/php/update_user_status.php', {
+    const res = await fetch(<?= json_encode(BASE_URL . 'president/transaction/php/update_user_status.php') ?>, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ osca_id: b.dataset.osca, status: b.dataset.status, reason: r.value }),
