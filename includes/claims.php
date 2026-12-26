@@ -7,11 +7,14 @@
  *   release_requested  the treasurer asks to release the money
  *   release_approved   the president approves the release
  *   release_declined   the president declines it, with a reason (the treasurer may ask again)
- *   released           the treasurer hands over the money
+ *   released           the treasurer hands over the money, recording who received it
+ *                      (the filed claimant, or someone else with an authorization letter)
  *
  * Built from the who/when columns of the claim tables themselves
  * (deceased_benefit_applications, payment_release_requests, disbursements).
  */
+
+require_once dirname(__DIR__) . '/config.php'; // ASSETS_URL for proof links
 
 // action => [label, badge colour]
 const CLAIM_ACTIONS = [
@@ -23,6 +26,62 @@ const CLAIM_ACTIONS = [
     'release_declined'  => ['Release Declined',  'danger'],
     'released'          => ['Money Released',    'success'],
 ];
+
+// Relationship choices, the same as on the application form (assistance_page.php)
+const CLAIM_RELATIONSHIPS = ['Spouse', 'Child', 'Sibling', 'Relative'];
+
+// Valid IDs accepted when someone receives the money
+const CLAIM_ID_TYPES = [
+    'Senior Citizen / OSCA ID', 'PhilSys National ID', "Driver's License", 'Passport', 'UMID / SSS ID',
+    'PhilHealth ID', "Voter's ID", 'Postal ID', 'PRC ID', 'Barangay ID', 'Other',
+];
+
+// Proof files kept with a release: key => label
+const CLAIM_PROOF_FILES = [
+    'authorization' => 'Authorization letter',
+    'photo'         => 'Photo of receiver / signed receipt',
+];
+
+function claim_proof_dir()
+{
+    return dirname(__DIR__) . '/assets/uploads/claims';
+}
+
+/** Has the receiver setup script (2026-12-26_claim_receiver.sql) been run? */
+function claim_receiver_ready(mysqli $conn)
+{
+    static $ready = null;
+    if ($ready === null) {
+        $ready = $conn->query("SHOW COLUMNS FROM disbursements LIKE 'claimed_as_filed'")->num_rows > 0;
+    }
+    return $ready;
+}
+
+/** ['authorization' => 'file.pdf', 'photo' => 'file.jpg'] from the claim_proof column. */
+function claim_proof_files($value)
+{
+    $list = json_decode((string) $value, true);
+    return is_array($list) ? array_filter($list, fn($f, $k) => isset(CLAIM_PROOF_FILES[$k]) && is_string($f) && basename($f) === $f, ARRAY_FILTER_USE_BOTH) : [];
+}
+
+/** Same person? Compares names ignoring case, extra spaces and periods. */
+function claim_same_name($a, $b)
+{
+    $n = fn($s) => preg_replace('/\s+/u', ' ', trim(mb_strtolower(str_replace('.', '', (string) $s))));
+    return $n($a) !== '' && $n($a) === $n($b);
+}
+
+/** "Juan Dela Cruz (Son) · Driver's License N01-23" for logs and lists. */
+function claim_receiver_text(array $d)
+{
+    if (empty($d['claimed_by_name'])) {
+        return '';
+    }
+    $text = $d['claimed_by_name'];
+    if (!empty($d['claimed_by_relationship'])) $text .= ' (' . $d['claimed_by_relationship'] . ')';
+    if (!empty($d['claimed_by_id_type']))      $text .= ' · ' . $d['claimed_by_id_type'] . ' ' . ($d['claimed_by_id_no'] ?? '');
+    return trim($text);
+}
 
 /** Has the decline setup script (2026-12-21_decline_release.sql) been run? */
 function decline_ready(mysqli $conn)
@@ -62,7 +121,7 @@ function claim_logs(mysqli $conn, $action = '', $from = '', $to = '')
     foreach ($claims as $id => $c) if ($c['status'] === 'Approved') $approvedClaim[$c['osca_id']] = $id;
 
     $logs = [];
-    $add = function ($step, $what, $at, $by, $claimId, $oscaId, $amount = null, $note = '') use (&$logs, $claims, $action, $from, $to) {
+    $add = function ($step, $what, $at, $by, $claimId, $oscaId, $amount = null, $note = '', array $receiver = []) use (&$logs, $claims, $action, $from, $to) {
         if (!$at) return;
         $day = substr($at, 0, 10);
         if (($action !== '' && $action !== $what) || ($from !== '' && $day < $from) || ($to !== '' && $day > $to)) return;
@@ -82,6 +141,10 @@ function claim_logs(mysqli $conn, $action = '', $from = '', $to = '')
             'log_raw'    => $at,
             'log_step'   => $step,
             'log_at'     => date('F j, Y g:i A', strtotime($at)),
+            // Released only: who took the money, and whether it was the filed claimant
+            'received_by' => $receiver ? claim_receiver_text($receiver) : '',
+            'as_filed'    => isset($receiver['claimed_as_filed']) ? (int) $receiver['claimed_as_filed'] : null,
+            'proof'       => $receiver ? claim_proof_files($receiver['claim_proof'] ?? '') : [],
         ];
     };
 
@@ -101,7 +164,7 @@ function claim_logs(mysqli $conn, $action = '', $from = '', $to = '')
     foreach ($disbursements as $d) {
         $add(3, 'release_approved', $d['created_at'], $who($d['approved_by']), (int) $d['dba_id'], $d['osca_id'], $d['amount']);
         if ((int) $d['released'] === 1) {
-            $add(4, 'released', $d['released_date'], $who($d['released_by']), (int) $d['dba_id'], $d['osca_id'], $d['amount']);
+            $add(4, 'released', $d['released_date'], $who($d['released_by']), (int) $d['dba_id'], $d['osca_id'], $d['amount'], $d['claim_note'] ?? '', $d);
         }
     }
 

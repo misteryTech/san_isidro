@@ -15,11 +15,14 @@ $validDate = function ($v) {
 $fAction = is_string($_GET['action'] ?? null) && isset(CLAIM_ACTIONS[$_GET['action']]) ? $_GET['action'] : '';
 $fFrom   = $validDate($_GET['from'] ?? '');
 $fTo     = $validDate($_GET['to'] ?? '');
+// Releases: given to the filed claimant, or to someone else
+$fRecv   = in_array($_GET['received'] ?? '', ['filed', 'other'], true) ? $_GET['received'] : '';
 
 // Staff and claimant activity are listed separately
 $sides  = ['staff' => 'Staff Activity', 'claimant' => 'Claimant Activity'];
 $side   = ($_GET['by'] ?? '') === 'claimant' ? 'claimant' : 'staff';
-$logs   = paginate(array_filter(claim_logs($conn, $fAction, $fFrom, $fTo), fn($r) => $r['log_side'] === $side), 15);
+$logs   = paginate(array_filter(claim_logs($conn, $fAction, $fFrom, $fTo), fn($r) => $r['log_side'] === $side
+    && ($fRecv === '' || ($r['log_action'] === 'released' && $r['as_filed'] === ($fRecv === 'filed' ? 1 : 0)))), 15);
 ?>
 <section class="section">
   <div class="card">
@@ -52,6 +55,14 @@ $logs   = paginate(array_filter(claim_logs($conn, $fAction, $fFrom, $fTo), fn($r
             <?php endforeach; ?>
           </select>
         </div>
+        <div class="col-sm-6 col-lg-3">
+          <label class="form-label small mb-1" for="logRecv">Money received by</label>
+          <select name="received" id="logRecv" class="form-select">
+            <option value="">Anyone</option>
+            <option value="filed" <?= $fRecv === 'filed' ? 'selected' : '' ?>>The filed claimant</option>
+            <option value="other" <?= $fRecv === 'other' ? 'selected' : '' ?>>Someone else (not as filed)</option>
+          </select>
+        </div>
         <?php endif; ?>
         <div class="col-sm-6 col-lg-2">
           <label class="form-label small mb-1" for="logFrom">From</label>
@@ -77,7 +88,7 @@ $logs   = paginate(array_filter(claim_logs($conn, $fAction, $fFrom, $fTo), fn($r
             <th>Action</th>
             <th>Claim No.</th>
             <th>Deceased Member</th>
-            <th>Claimant</th>
+            <th>Filed Claimant</th>
             <?php if ($side === 'staff'): ?>
             <th class="text-end">Amount</th>
             <th>Handled By</th>
@@ -91,6 +102,17 @@ $logs   = paginate(array_filter(claim_logs($conn, $fAction, $fFrom, $fTo), fn($r
               <td class="small"><?= e($r['log_at']) ?></td>
               <td>
                 <span class="badge bg-<?= e(CLAIM_ACTIONS[$r['log_action']][1]) ?>"><?= e($r['log_label']) ?></span>
+                <?php if ($r['received_by'] !== ''): ?>
+                  <div class="small mt-1">
+                    Received by <strong><?= e($r['received_by']) ?></strong>
+                    <?= $r['as_filed'] === 1 ? '<span class="badge bg-success">As filed</span>' : '<span class="badge bg-warning text-dark">Not the filed claimant</span>' ?>
+                  </div>
+                  <?php foreach ($r['proof'] as $k => $f): ?>
+                    <a class="small me-2" href="<?= e(ASSETS_URL . 'uploads/claims/' . rawurlencode($f)) ?>" target="_blank" rel="noopener"><i class="bi bi-paperclip"></i><?= e(CLAIM_PROOF_FILES[$k]) ?></a>
+                  <?php endforeach; ?>
+                <?php elseif ($r['log_action'] === 'released'): ?>
+                  <div class="small text-muted">Receiver not recorded</div>
+                <?php endif; ?>
                 <?php if ($r['note'] !== ''): ?><div class="small text-muted"><?= e($r['note']) ?></div><?php endif; ?>
               </td>
               <td><?= e($r['claim_no'] ?: '—') ?></td>
