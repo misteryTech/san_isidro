@@ -2,6 +2,12 @@
 database/db_config.php
 # Secret for URL tokens (created automatically on first use)
 database/app_key.php
+# Who downloaded system backups
+database/backups.log
+# Backups hold members' personal data
+*.zip
+*.sql.gz
+database/san_isidro_database.sql
 
 # User uploads (IDs, death certificates, receipts) are personal data, not code.
 # Files already committed stay tracked until removed deliberately.
