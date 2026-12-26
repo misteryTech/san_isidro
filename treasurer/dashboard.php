@@ -50,6 +50,7 @@ while ($row = $calendarResult->fetch_assoc()) {
 <section class="section">
     <div class="row">
         <div class="col-lg-12 mx-auto">
+            <?php include __DIR__ . '/../templates/announcements_feed.php'; ?>
     <?php
 $firstDayOfMonth = strtotime("$year-$month-01");
 $daysInMonth = date('t', $firstDayOfMonth);

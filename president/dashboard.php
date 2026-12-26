@@ -109,26 +109,17 @@ foreach ($stats as [$title, $label, $value, $icon]):
 </div>
 
 <!-- =======================
-     BANNER + CALENDAR
+     ANNOUNCEMENTS + CALENDAR
      ======================= -->
 <div class="row">
 
-<!-- Banner -->
-<div class="col-8">
-    <div class="card position-relative mb-3">
-        <img src="/path/to/your/banner.jpg"
-             class="card-img-top"
-             style="height:200px; object-fit:cover;">
-        <div class="card-img-overlay d-flex flex-column justify-content-center text-center"
-             style="background:rgba(0,0,0,.45)">
-            <h5 class="text-white">Welcome to the Dashboard</h5>
-            <p class="text-white-50">Latest updates and statistics</p>
-        </div>
-    </div>
+<!-- Announcements (managed under Announcements > Post Announcements) -->
+<div class="col-lg-8">
+    <?php $feedManage = true; include __DIR__ . '/../templates/announcements_feed.php'; ?>
 </div>
 
-<!-- Calendar -->
-<div class="col-4">
+<!-- Calendar + recent deceased -->
+<div class="col-lg-4">
 <div class="card mb-3">
 <div class="card-body p-2">
 
@@ -176,15 +167,10 @@ for ($day = 1; $day <= $daysInMonth; $day++) {
 
 </div>
 </div>
-</div>
-
-</div>
 
 <!-- =======================
      RECENT DECEASED TODAY
      ======================= -->
-<div class="row">
-<div class="col-4">
 <div class="card">
 <div class="card-body">
 <h5 class="card-title">Recently Deceased Today</h5>
@@ -220,6 +206,7 @@ No deceased members reported today.
 </div>
 </div>
 </div>
+
 </div>
 
 </section>

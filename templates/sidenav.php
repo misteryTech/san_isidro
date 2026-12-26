@@ -47,6 +47,9 @@ $menus = [
             ['payment_request', 'Payment Release'],
             ['claim_logs', 'Claim Logs'],
         ], ['view_payment_request']],
+        ['Announcements', 'bi bi-megaphone', [
+            ['announcements', 'Post Announcements'],
+        ]],
         ['System', 'bi bi-gear', [
             ['backup', 'System Backup'],
         ]],
